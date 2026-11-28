@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2E7D5B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Diario Alimentare & Benessere</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        sage: {
+                            50: '#F2F8F5',
+                            100: '#E0EFE8',
+                            200: '#C2DFD2',
+                            500: '#3B946E',
+                            600: '#2E7D5B',
+                            700: '#236146',
+                            800: '#1B4B36',
+                        },
+                        coral: {
+                            50: '#FDF5F2',
+                            100: '#FAE6DF',
+                            200: '#F4C9BA',
+                            500: '#D97757',
+                            600: '#C26242',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #292524;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 92px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type="range"] {
+            accent-color: #2E7D5B;
+            height: 8px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sage-100 selection:text-sage-800">
+
+    <!-- NOTIFICA TOAST (Sostituisce alert()) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-max bg-stone-800 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5 transition-all">
+        <span id="toast-icon" class="text-lg">✨</span>
+        <span id="toast-msg">Operazione completata</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCHERMATA INIZIALE DI CONFIGURAZIONE (WIZARD SEMPLICE)    -->
+    <!-- ========================================================= -->
+    <div id="setup-modal" class="fixed inset-0 z-40 bg-cream overflow-y-auto px-4 py-6">
+        <div class="max-w-lg mx-auto space-y-5 pb-8">
+            <div class="text-center space-y-2 pt-2">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-sage-600 text-white text-2xl shadow-md mx-auto">
+                    🌿
+                </div>
+                <h1 class="text-2xl font-extrabold text-stone-800 tracking-tight">Diario Alimentare &amp; Benessere</h1>
+                <p class="text-sm text-stone-600 max-w-sm mx-auto leading-relaxed">
+                    Il tuo diario personale semplice e completo. Imposta i tuoi dati una sola volta per iniziare.
+                </p>
+            </div>
+
+            <!-- DOMANDA 1: SCELTA PERCORSO SHEKO SÌ / NO -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/90 space-y-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sage-700">Passo 1 di 3</span>
+                <h2 class="text-base font-extrabold text-stone-800">
+                    Nel tuo percorso utilizzi i frullati / prodotti Sheko?
+                </h2>
+                <p class="text-xs text-stone-500">
+                    Se scegli "Sì", avrai il calcolatore automatico con le dosi esatte per ogni tipo di latte. Altrimenti userai il diario alimentare tradizionale.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="setup-sheko-yes" onclick="selectSetupSheko(true)" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-sage-50 border-sage-600 text-sage-800">
+                        <span class="text-2xl">🥤</span>
+                        <div>
+                            <div class="font-extrabold text-sm">SÌ, utilizzo Sheko</div>
+                            <div class="text-[11px] opacity-80">Con dosi latte/polvere</div>
+                        </div>
+                    </button>
+                    <button type="button" id="setup-sheko-no" onclick="selectSetupSheko(false)" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-stone-200 text-stone-700 hover:bg-stone-50">
+                        <span class="text-2xl">🥗</span>
+                        <div>
+                            <div class="font-extrabold text-sm">NO, alimentazione libera</div>
+                            <div class="text-[11px] opacity-80">Dieta tradizionale / nutrizionista</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DOMANDA 2: DATI PERSONALI E SESSO -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/90 space-y-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sage-700">Passo 2 di 3</span>
+                    <h2 class="text-base font-extrabold text-stone-800 mt-0.5">I tuoi dati per il calcolo calorico</h2>
+                </div>
+
+                <!-- Sesso F / M -->
+                <div>
+                    <label class="text-xs font-bold text-stone-700 block mb-1.5">Sesso (fondamentale per il calcolo del metabolismo):</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="setup-sex-F" onclick="selectSetupSex('F')" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-sage-600 text-white border-sage-600">
+                            👩 Donna (F)
+                        </button>
+                        <button type="button" id="setup-sex-M" onclick="selectSetupSex('M')" class="py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-white text-stone-700 border-stone-200 hover:bg-stone-50">
+                            👨 Uomo (M)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="setup-age" class="text-xs font-bold text-stone-700 block mb-1">Età (anni)</label>
+                        <input type="number" id="setup-age" value="42" min="16" max="99" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-base font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="setup-height" class="text-xs font-bold text-stone-700 block mb-1">Altezza (cm)</label>
+                        <input type="number" id="setup-height" value="165" min="130" max="220" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-base font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="setup-weight" class="text-xs font-bold text-stone-700 block mb-1">Peso attuale (kg)</label>
+                        <input type="number" step="0.1" id="setup-weight" value="78" min="35" max="250" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-base font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="setup-goal" class="text-xs font-bold text-stone-700 block mb-1">Peso obiettivo (kg)</label>
+                        <input type="number" step="0.1" id="setup-goal" value="65" min="35" max="200" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-base font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="setup-activity" class="text-xs font-bold text-stone-700 block mb-1">Livello di attività fisica abituale</label>
+                    <select id="setup-activity" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-3 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                        <option value="1.2">Nulla / Sedentaria (lavoro seduto, poco movimento)</option>
+                        <option value="1.375" selected>Leggera (passeggiate 2-3 volte a settimana)</option>
+                        <option value="1.55">Moderata (attività fisica regolare 3-5 volte)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- DOMANDA 3: PROFILO SALUTE / ESIGENZE SPECIFICHE -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/90 space-y-3">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sage-700">Passo 3 di 3</span>
+                    <h2 class="text-base font-extrabold text-stone-800 mt-0.5">Hai esigenze alimentari particolari?</h2>
+                    <p class="text-xs text-stone-500">Serve per adattare i consigli sui cibi (semaforo) e i menu suggeriti.</p>
+                </div>
+
+                <div id="setup-health-options" class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="toggleHealthCondition('nessuna')" id="health-btn-nessuna" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-sage-50 border-sage-600 text-sage-800">
+                        <span>✅ Nessuna problematica particolare</span>
+                        <span class="text-xs font-extrabold">Attivo</span>
+                    </button>
+                    <button type="button" onclick="toggleHealthCondition('nutrizionista')" id="health-btn-nutrizionista" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>🥗 Seguo il piano di un Nutrizionista / Dietologo</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                    <button type="button" onclick="toggleHealthCondition('diabete')" id="health-btn-diabete" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>🩸 Diabete / Glicemia alta (controllo zuccheri)</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                    <button type="button" onclick="toggleHealthCondition('colesterolo')" id="health-btn-colesterolo" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>❤️ Colesterolo alto (controllo grassi saturi)</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                    <button type="button" onclick="toggleHealthCondition('lattosio')" id="health-btn-lattosio" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>🥛 Intolleranza al lattosio</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                    <button type="button" onclick="toggleHealthCondition('glutine')" id="health-btn-glutine" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>🌾 Celiachia / Sensibilità al glutine</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" onclick="completeSetup()" class="w-full py-4 px-6 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-base shadow-lg active:scale-98 transition">
+                Inizia il mio Diario ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HEADER PRINCIPALE DELL'APP                                -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div>
+                <h1 class="text-base sm:text-lg font-extrabold text-stone-800 tracking-tight flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sage-600 text-white text-base shadow-xs">🌿</span>
+                    <span>Diario &amp; Benessere</span>
+                </h1>
+                <p id="header-date" class="text-xs font-medium text-stone-500 mt-0.5 capitalize"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-sage-700 bg-sage-50 px-2.5 py-1 rounded-full border border-sage-200">
+                    <span>●</span> Offline Ready
+                </span>
+                <button type="button" onclick="openSetupModal()" class="py-2 px-3 rounded-xl bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 active:scale-95 transition flex items-center gap-1.5 shadow-2xs">
+                    <span class="text-sm">⚙️</span>
+                    <span class="text-xs font-bold">Profilo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENITORE PRINCIPALE DELLE 5 SCHEDE                     -->
+    <!-- ========================================================= -->
+    <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+
+        <!-- ********************************************************* -->
+        <!-- SCHEDA 1: OGGI                                            -->
+        <!-- ********************************************************* -->
+        <section id="tab-oggi" class="space-y-5 fade-in">
+
+            <!-- CARD 1: BILANCIO CALORICO E MACRONUTRIENTI -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Riepilogo di Oggi</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="badge-health" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                            Bilanciato
+                        </span>
+                        <span id="badge-mode" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200">
+                            Percorso Sheko
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3 Box Calorie -->
+                <div class="grid grid-cols-3 gap-2 text-center mb-3.5">
+                    <div class="bg-stone-50 rounded-2xl p-2.5 border border-stone-100">
+                        <div class="text-xs text-stone-500 font-medium">Target</div>
+                        <div id="kcal-target-display" class="text-lg font-extrabold text-stone-800 mt-0.5">1350</div>
+                        <div class="text-[11px] text-stone-400">kcal</div>
+                    </div>
+                    <div class="bg-sage-50/80 rounded-2xl p-2.5 border border-sage-100">
+                        <div class="text-xs text-sage-700 font-medium">Assunte</div>
+                        <div id="kcal-eaten-display" class="text-lg font-extrabold text-sage-700 mt-0.5">0</div>
+                        <div class="text-[11px] text-sage-600/80">kcal</div>
+                    </div>
+                    <div id="kcal-left-box" class="bg-stone-50 rounded-2xl p-2.5 border border-stone-100 transition-colors">
+                        <div id="kcal-left-label" class="text-xs text-stone-500 font-medium">Rimaste</div>
+                        <div id="kcal-left-display" class="text-lg font-extrabold text-stone-800 mt-0.5">1350</div>
+                        <div class="text-[11px] text-stone-400">kcal</div>
+                    </div>
+                </div>
+
+                <!-- Barra Avanzamento Calorie -->
+                <div class="w-full h-3.5 bg-stone-100 rounded-full overflow-hidden p-0.5 border border-stone-200/70">
+                    <div id="kcal-progress-bar" class="h-full rounded-full bg-sage-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Barre Macronutrienti -->
+                <div class="grid grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-stone-100">
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-stone-500 font-medium">Proteine</span>
+                            <span id="macro-p-display" class="font-extrabold text-stone-700">0g</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                            <div id="bar-p" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-stone-500 font-medium">Carboidrati</span>
+                            <span id="macro-c-display" class="font-extrabold text-stone-700">0g</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                            <div id="bar-c" class="h-full bg-amber-400 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-stone-500 font-medium">Grassi</span>
+                            <span id="macro-f-display" class="font-extrabold text-stone-700">0g</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                            <div id="bar-f" class="h-full bg-sky-400 rounded-full transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="kcal-status-text" class="text-xs text-stone-500 mt-3 text-center font-medium">
+                    Aggiungi i tuoi pasti qui sotto oppure cercali nella scheda Cibi 100g.
+                </p>
+            </div>
+
+            <!-- CARD 2: BOX DEDICATO SHEKO (Visibile SOLO se Sheko = SÌ) -->
+            <div id="sheko-calculator-card" class="bg-gradient-to-br from-sage-50 via-white to-sage-50/70 rounded-3xl p-5 shadow-xs border-2 border-sage-200 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-sage-800 flex items-center gap-2">
+                        <span>🥤</span> Prepara Frullato / Pasto Sheko
+                    </h2>
+                    <span class="text-[11px] font-bold bg-sage-600 text-white px-2.5 py-0.5 rounded-full">9 Dosi Esatte</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Scegli quale liquido o yogurt utilizzi: la grammatura della polvere (412 kcal/100g) si aggiorna subito in base al tipo di latte!
+                </p>
+
+                <!-- Menu a tendina delle 9 combinazioni esatte -->
+                <div>
+                    <label for="sheko-base-select" class="text-xs font-bold text-stone-700 block mb-1">1. Scegli la base liquida o yogurt:</label>
+                    <select id="sheko-base-select" onchange="onShekoBaseChange()" class="w-full rounded-2xl border border-sage-300 bg-white px-3.5 py-3 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <!-- Popolato da JS con le 9 opzioni esatte -->
+                    </select>
+                </div>
+
+                <!-- Box dosi da pesare + kcal modificabili del latte -->
+                <div class="bg-white rounded-2xl p-4 border border-sage-200 space-y-3 shadow-2xs">
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-sky-50/70 rounded-xl p-2.5 border border-sky-100">
+                            <span class="text-[11px] font-bold text-sky-800 block">Liquido / Base</span>
+                            <span id="sheko-liquid-qty" class="text-base font-extrabold text-sky-900">275 ml</span>
+                        </div>
+                        <div class="bg-sage-50 rounded-xl p-2.5 border border-sage-200">
+                            <span class="text-[11px] font-bold text-sage-800 block">Polvere Sheko</span>
+                            <span id="sheko-powder-qty" class="text-base font-extrabold text-sage-900">18 g</span>
+                        </div>
+                    </div>
+
+                    <!-- Campo modificabile per le kcal/100ml del proprio latte -->
+                    <div class="space-y-1.5 bg-stone-50 px-3 py-2.5 rounded-xl border border-stone-200/80">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="sheko-custom-base-kcal" class="text-xs text-stone-700 font-bold">
+                                Kcal per 100 ml/g della tua base:
+                            </label>
+                            <input type="number" id="sheko-custom-base-kcal" min="0" max="300" oninput="recalcShekoTotals()" class="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        </div>
+                        <p id="sheko-standard-hint" class="text-[11px] text-stone-700 leading-snug">
+                            Valore standard: <strong>47 kcal</strong> per 100 ml. <strong>Se la confezione del tuo latte riporta un valore diverso dai 47 standard, modificalo manualmente nella casella qui a fianco.</strong>
+                        </p>
+                    </div>
+
+                    <!-- Riepilogo calorico del frullato pronto -->
+                    <div class="flex items-center justify-between pt-1 border-t border-stone-100">
+                        <div>
+                            <span class="text-xs text-stone-500 block">Totale Frullato Pronto:</span>
+                            <span id="sheko-total-macros" class="text-[11px] font-semibold text-stone-500">Prot: 17g • Carb: 19g • Gras: 6g</span>
+                        </div>
+                        <div class="text-right">
+                            <span id="sheko-total-kcal" class="text-xl font-extrabold text-sage-700">203</span>
+                            <span class="text-xs font-bold text-sage-700">kcal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aggiungi al Diario -->
+                <div>
+                    <span class="text-xs font-bold text-stone-700 block mb-1.5">2. Aggiungi questo frullato al diario:</span>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="addShekoToMeal('colazione')" class="py-2.5 px-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-95 transition">
+                            + Colazione
+                        </button>
+                        <button type="button" onclick="addShekoToMeal('pranzo')" class="py-2.5 px-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-95 transition">
+                            + Pranzo
+                        </button>
+                        <button type="button" onclick="addShekoToMeal('spuntino')" class="py-2.5 px-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-95 transition">
+                            + Spuntino
+                        </button>
+                        <button type="button" onclick="addShekoToMeal('cena')" class="py-2.5 px-1 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-95 transition">
+                            + Cena
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: REGISTRO PASTI DEL GIORNO -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>🍽️</span> I Pasti di Oggi
+                    </h2>
+                    <button type="button" onclick="switchTab('cibi')" class="text-xs font-bold text-sage-700 bg-sage-50 hover:bg-sage-100 px-3 py-1.5 rounded-xl border border-sage-200 transition">
+                        + Cerca Cibo 100g
+                    </button>
+                </div>
+
+                <div id="meals-container" class="space-y-3.5">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <div class="pt-1 flex justify-end">
+                    <button type="button" onclick="resetTodayMeals()" class="text-xs text-stone-400 hover:text-red-600 font-medium px-2 py-1">
+                        Svuota pasti di oggi
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD 4: IDRATAZIONE -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>💧</span> Idratazione (250 ml / bicchiere)
+                    </h2>
+                    <span id="water-liters" class="text-sm font-extrabold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                        0,00 / 2,00 L
+                    </span>
+                </div>
+                <p id="water-encouragement" class="text-xs text-stone-500 mb-3">
+                    Obiettivo 8 bicchieri (2 Litri): fondamentale per sgonfiare la ritenzione idrica e attivare il metabolismo.
+                </p>
+
+                <div id="water-glasses-grid" class="grid grid-cols-8 gap-1.5 mb-3.5"></div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="changeWater(-1)" class="px-4 py-3 rounded-2xl bg-stone-100 text-stone-700 font-extrabold text-base hover:bg-stone-200 active:scale-95 transition" aria-label="Togli bicchiere">
+                        −
+                    </button>
+                    <button type="button" onclick="changeWater(1)" class="flex-1 py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-xs active:scale-98 transition">
+                        + 1 Bicchiere d'acqua (250 ml)
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD 5: MOVIMENTO & BENESSERE + EMERGENZA FAME EMOTIVA -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>👟</span> Movimento &amp; Benessere
+                    </h2>
+                    <button type="button" onclick="nextMovementTip()" class="text-xs font-bold text-coral-600 bg-coral-50 px-2.5 py-1 rounded-xl border border-coral-200 hover:bg-coral-100 transition">
+                        Altra frase ↻
+                    </button>
+                </div>
+
+                <div id="movement-tip-box" class="bg-coral-50/70 border border-coral-100 rounded-2xl p-3.5 text-xs text-stone-700 leading-relaxed">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <div>
+                    <p class="text-xs font-bold text-stone-600 mb-2">Segna il movimento fatto oggi:</p>
+                    <div id="movement-chips" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Controllo Fame & Benessere -->
+                <div class="pt-3 border-t border-stone-100 space-y-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-stone-600">Fame percepita oggi (0–10):</span>
+                            <span id="hunger-value-label" class="text-sage-700">5 / 10 (Equilibrata)</span>
+                        </div>
+                        <input type="range" id="hunger-slider" min="0" max="10" value="5" oninput="updateWellness()" class="w-full cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/60">
+                            <span class="text-xs font-bold text-stone-700 block mb-2">Voglia di dolce?</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="setToggle('sweetCraving', false)" id="btn-sweet-no" class="py-1.5 rounded-xl text-xs font-bold border transition">No</button>
+                                <button type="button" onclick="setToggle('sweetCraving', true)" id="btn-sweet-si" class="py-1.5 rounded-xl text-xs font-bold border transition">Sì</button>
+                            </div>
+                        </div>
+                        <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/60">
+                            <span class="text-xs font-bold text-stone-700 block mb-2">Stanchezza?</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="setToggle('tiredness', false)" id="btn-tired-no" class="py-1.5 rounded-xl text-xs font-bold border transition">No</button>
+                                <button type="button" onclick="setToggle('tiredness', true)" id="btn-tired-si" class="py-1.5 rounded-xl text-xs font-bold border transition">Sì</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pulsante Emergenza Fame Emotiva -->
+                    <button type="button" onclick="toggleSweetEmergency()" class="w-full py-3 px-4 rounded-2xl bg-coral-50 hover:bg-coral-100 border border-coral-200 text-coral-700 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+                        <span>🆘</span> Ho voglia di dolce, aiutami!
+                    </button>
+
+                    <div id="sweet-emergency-box" class="hidden bg-coral-50/60 border border-coral-200 rounded-2xl p-3.5 text-xs text-stone-700 space-y-2 leading-relaxed">
+                        <p class="font-extrabold text-coral-700">Fermati 2 minuti e prova questi 3 passi:</p>
+                        <p>1. <strong>Bevi un bicchiere d'acqua grande o una tisana calda:</strong> molto spesso la voglia di dolce nasce da sete o stanchezza mentale.</p>
+                        <p>2. <strong>Fai il test della mela:</strong> chiediti <em>"Mangerei una mela adesso?"</em>. Se la risposta è no, è fame emotiva e passerà entro 10 minuti se ti distrai.</p>
+                        <p>3. <strong>Se hai davvero fame, scegli uno spezza-fame sano (&lt;100 kcal):</strong> 150g di yogurt greco 0% con cannella, 1 mela, oppure 2 quadratini (10g) di cioccolato fondente 85%.</p>
+                    </div>
+
+                    <div>
+                        <label for="daily-notes" class="text-xs font-bold text-stone-600 block mb-1">Note della giornata:</label>
+                        <textarea id="daily-notes" rows="2" oninput="saveNotes()" placeholder="Scrivi qui come ti senti o eventuali note..." class="w-full rounded-2xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white"></textarea>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ********************************************************* -->
+        <!-- SCHEDA 2: CIBI 100g (ARCHIVIO OFFLINE + CALCOLATORE)      -->
+        <!-- ********************************************************* -->
+        <section id="tab-cibi" class="hidden space-y-4 fade-in">
+
+            <!-- Se l'utente usa Sheko, mostra un richiamo rapido anche qui -->
+            <div id="sheko-shortcut-cibi" class="bg-sage-50 rounded-2xl p-3.5 border border-sage-200 flex items-center justify-between gap-2">
+                <div class="text-xs text-sage-800">
+                    <span class="font-extrabold block">🥤 Polvere Sheko (412 kcal / 100g)</span>
+                    <span>Usa il calcolatore latte/polvere nella scheda <strong>Oggi</strong> per le dosi esatte.</span>
+                </div>
+                <button type="button" onclick="switchTab('oggi')" class="shrink-0 py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-bold">
+                    Vai a Sheko
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-extrabold text-stone-800">🍎 Archivio Cibi (per 100 g)</h2>
+                        <p class="text-xs text-stone-500">Oltre 210 alimenti italiani disponibili 100% offline</p>
+                    </div>
+                    <button type="button" onclick="toggleCustomFoodForm()" class="py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-bold shadow-2xs hover:bg-sage-700 active:scale-95 transition">
+                        + Nuovo Cibo
+                    </button>
+                </div>
+
+                <!-- Legenda Semaforo Salute -->
+                <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="font-bold text-stone-600">Semaforo per il tuo profilo:</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Consigliato</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Moderato</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Occasionale</span>
+                    </div>
+                </div>
+
+                <!-- Form Aggiunta Alimento Personalizzato -->
+                <div id="custom-food-form" class="hidden bg-sage-50/90 rounded-2xl p-4 border border-sage-200 space-y-3">
+                    <h3 class="text-xs font-extrabold text-sage-800 uppercase">Salva un tuo cibo (valori per 100 g)</h3>
+                    <input type="text" id="cf-name" placeholder="Nome cibo (es. Pane di segale, Yogurt X...)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                    <div class="grid grid-cols-4 gap-2">
+                        <div>
+                            <label class="text-[11px] font-bold text-stone-600 block">Kcal</label>
+                            <input type="number" id="cf-kcal" placeholder="250" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-stone-600 block">Prot (g)</label>
+                            <input type="number" step="0.1" id="cf-p" placeholder="8" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-stone-600 block">Carb (g)</label>
+                            <input type="number" step="0.1" id="cf-c" placeholder="45" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-stone-600 block">Gras (g)</label>
+                            <input type="number" step="0.1" id="cf-f" placeholder="3" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveCustomFood()" class="flex-1 py-2.5 rounded-xl bg-sage-600 text-white text-xs font-bold">Salva nel Database</button>
+                        <button type="button" onclick="toggleCustomFoodForm()" class="px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-xs font-bold text-stone-600">Annulla</button>
+                    </div>
+                </div>
+
+                <!-- Barra di Ricerca -->
+                <div class="relative">
+                    <input type="text" id="food-search-input" oninput="renderFoodList()" placeholder="Cerca un alimento (es. pasta, pollo, mela, tonno...)" class="w-full rounded-2xl border border-stone-300 bg-stone-50 pl-10 pr-4 py-3 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">🔍</span>
+                </div>
+
+                <!-- Filtri Categoria su Griglia Completa (Tutte visibili senza tagli) -->
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-bold text-stone-500 block">Oppure tocca una categoria per vedere tutti i cibi:</span>
+                    <div id="food-categories-bar" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <!-- Popolato da JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista Alimenti -->
+            <div id="food-list-container" class="space-y-2.5">
+                <!-- Popolato da JS -->
+            </div>
+
+        </section>
+
+        <!-- ********************************************************* -->
+        <!-- SCHEDA 3: MENU & IDEE                                     -->
+        <!-- ********************************************************* -->
+        <section id="tab-menu" class="hidden space-y-5 fade-in">
+
+            <!-- MENU GIORNALIERO CALIBRATO SUL TARGET E PROFILO SALUTE -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="menu-profile-tag" class="text-[11px] font-bold uppercase tracking-wider bg-sage-50 text-sage-700 border border-sage-200 px-2.5 py-1 rounded-full">
+                        Menu Calibrato sul tuo Target
+                    </span>
+                    <button type="button" onclick="openSetupModal()" class="text-xs font-bold text-sage-700 bg-sage-50 hover:bg-sage-100 px-3 py-1 rounded-xl border border-sage-200 transition">
+                        ⚙️ Cambia Profilo / Nutrizionista
+                    </button>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-stone-800">Idee Pasti &amp; Regole per il tuo Profilo</h2>
+                    <p id="menu-advice-intro" class="text-xs text-stone-600 mt-1 leading-relaxed"></p>
+                </div>
+
+                <!-- Regole d'Oro in base alle problematiche selezionate -->
+                <div id="health-rules-box" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <!-- Proposta Menu Completo -->
+                <div id="suggested-menu-cards" class="space-y-3">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+            <!-- BOX SALVA-SERATA / CENA FUORI -->
+            <div class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/50 rounded-3xl p-5 shadow-xs border border-sky-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>🍕</span> Salva-Serata &amp; Cena Fuori
+                    </h3>
+                    <span class="text-[11px] font-bold bg-sky-600 text-white px-2.5 py-0.5 rounded-full">Senza Sensi di Colpa</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Hai una pizza con gli amici o una cena al ristorante? Non rovinare tutto con il digiuno:
+                </p>
+                <div class="bg-white rounded-2xl p-3.5 border border-sky-100 text-xs text-stone-700 space-y-2 leading-relaxed">
+                    <p>• <strong>Prima della cena:</strong> NON saltare il pranzo! Fai un pranzo leggero ma proteico (es. petto di pollo o pesce con verdure) per non arrivare affamata la sera.</p>
+                    <p>• <strong>Durante la serata:</strong> Bevi molta acqua, goditi il pasto con serenità e preferisci preparazioni semplici (es. pizza margherita/ortolana o secondo alla griglia con contorno).</p>
+                    <p>• <strong>Il giorno dopo sulla bilancia:</strong> Se vedi +1 kg o +1,5 kg, <strong>NON è grasso!</strong> È semplice ritenzione idrica dovuta al sale e ai carboidrati della sera prima: bevendo 2 litri d'acqua sparisce da sola in 48 ore.</p>
+                </div>
+            </div>
+
+            <!-- MINI LISTA DELLA SPESA INTELLIGENTE -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
+                <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                    <span>🛒</span> Mini Lista della Spesa Consigliata
+                </h3>
+                <p class="text-xs text-stone-500">Alimenti consigliati da tenere sempre in casa per il tuo profilo:</p>
+                <div id="shopping-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ********************************************************* -->
+        <!-- SCHEDA 4: PESO & STALLI                                   -->
+        <!-- ********************************************************* -->
+        <section id="tab-bilancia" class="hidden space-y-5 fade-in">
+
+            <!-- CARD 1: RIEPILOGO PESO E INSERIMENTO SETTIMANALE -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>⚖️</span> Bilancia &amp; Andamento
+                    </h2>
+                    <span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        1 volta a settimana
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-stone-50 rounded-2xl p-3 border border-stone-100">
+                        <div class="text-xs text-stone-500">Partenza</div>
+                        <div id="weight-start-display" class="text-base font-extrabold text-stone-800 mt-0.5">-- kg</div>
+                    </div>
+                    <div class="bg-sage-50 rounded-2xl p-3 border border-sage-200">
+                        <div class="text-xs text-sage-700 font-bold">Attuale</div>
+                        <div id="weight-current-display" class="text-base font-extrabold text-sage-700 mt-0.5">-- kg</div>
+                    </div>
+                    <div class="bg-coral-50 rounded-2xl p-3 border border-coral-100">
+                        <div class="text-xs text-coral-600 font-bold">Obiettivo</div>
+                        <div id="weight-goal-display" class="text-base font-extrabold text-coral-600 mt-0.5">-- kg</div>
+                    </div>
+                </div>
+
+                <div id="weight-diff-banner" class="bg-sage-600 text-white rounded-2xl p-3.5 text-center text-xs font-bold shadow-2xs">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <!-- Aggiorna Peso -->
+                <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2.5">
+                    <label for="new-weight-input" class="text-xs font-bold text-stone-700 block">
+                        Registra peso settimanale (kg):
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="number" step="0.1" id="new-weight-input" placeholder="Es. 77.2" class="flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <button type="button" onclick="logNewWeight()" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-2xs active:scale-95 transition">
+                            Salva Peso
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-stone-500">
+                        💡 Evita di pesarti ogni giorno: il peso oscilla naturalmente per acqua, digestione e ciclo ormonale.
+                    </p>
+                </div>
+
+                <!-- Storico Pesate -->
+                <div id="weight-history-list" class="space-y-1.5">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+            <!-- CARD 2: COACH ANTI-STALLO INTELLIGENTE & FRASI MOTIVAZIONALI -->
+            <div class="bg-gradient-to-br from-coral-50 via-white to-amber-50/70 rounded-3xl p-5 shadow-xs border-2 border-coral-200/80 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>💛</span> Coach Anti-Stallo &amp; Mente
+                    </h2>
+                    <span id="stall-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-coral-200 text-coral-700">
+                        Supporto Attivo
+                    </span>
+                </div>
+
+                <!-- Selettore Situazione Bilancia -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="setScaleMood('ok')" id="mood-ok" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-sage-600 text-white border-sage-600">
+                        Scende bene
+                    </button>
+                    <button type="button" onclick="setScaleMood('stallo')" id="mood-stallo" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-white text-stone-700 border-stone-200">
+                        Bilancia ferma
+                    </button>
+                    <button type="button" onclick="setScaleMood('sforo')" id="mood-sforo" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-white text-stone-700 border-stone-200">
+                        Ho sforato
+                    </button>
+                </div>
+
+                <div id="coach-message-box" class="bg-white rounded-2xl p-4 border border-stone-200/80 text-xs sm:text-sm text-stone-700 leading-relaxed shadow-2xs">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <button type="button" onclick="nextMotivationQuote()" class="w-full py-3 px-4 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-xs shadow-xs active:scale-98 transition">
+                    Leggi un altro incoraggiamento ↻
+                </button>
+            </div>
+
+            <!-- CARD 3: CENTIMETRI CORPOREI (OGNI 15 GIORNI) -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+                        <span>📏</span> Misure in Centimetri
+                    </h2>
+                    <span class="text-[11px] font-bold text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full border border-sage-200">
+                        Ogni 15 giorni
+                    </span>
+                </div>
+                <p class="text-xs text-stone-500 leading-relaxed">
+                    Quando la bilancia è ferma, spesso stai perdendo centimetri! Misurati ogni 2 settimane.
+                </p>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label for="cm-vita" class="text-[11px] font-bold text-stone-600 block mb-1">Girovita (cm)</label>
+                        <input type="number" step="0.5" id="cm-vita" placeholder="85" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
+                    </div>
+                    <div>
+                        <label for="cm-pancia" class="text-[11px] font-bold text-stone-600 block mb-1">Pancia (cm)</label>
+                        <input type="number" step="0.5" id="cm-pancia" placeholder="96" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
+                    </div>
+                    <div>
+                        <label for="cm-fianchi" class="text-[11px] font-bold text-stone-600 block mb-1">Fianchi (cm)</label>
+                        <input type="number" step="0.5" id="cm-fianchi" placeholder="105" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveMeasurements()" class="w-full py-3 px-4 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-98 transition">
+                    Registra Misure in cm
+                </button>
+
+                <div id="measurements-history-list" class="space-y-1.5 pt-1">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+
+            <!-- CARD 4: BACKUP DI SICUREZZA -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-stone-800 flex items-center gap-2">
+                    <span>💾</span> Copia di Sicurezza (Backup)
+                </h3>
+                <p class="text-xs text-stone-500 leading-relaxed">
+                    I tuoi dati restano privati sul tuo telefono. Tocca qui per copiare un riepilogo completo dei tuoi progressi da salvare nelle Note o inviarti su WhatsApp.
+                </p>
+                <button type="button" onclick="copyBackupData()" class="w-full py-3 px-4 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-xs active:scale-98 transition">
+                    Salva copia di sicurezza (Copia dati)
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ********************************************************* -->
+        <!-- SCHEDA 5: AIUTO IA (PONTE UNIVERSALE STILE WHATSAPP)      -->
+        <!-- ********************************************************* -->
+        <section id="tab-ia" class="hidden space-y-5 fade-in">
+
+            <!-- GUIDA VISIVA IN 3 PASSAGGI STILE WHATSAPP -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider bg-sage-50 text-sage-700 border border-sage-200 px-2.5 py-1 rounded-full">
+                        Facile come WhatsApp
+                    </span>
+                    <h2 class="text-lg font-extrabold text-stone-800 mt-2">Chiedi consiglio alla tua IA</h2>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                        Non importa quale applicazione hai sul cellulare (<strong>Gemini, ChatGPT, Copilot</strong> o un'altra): l'app prepara già tutto scritto per te!
+                    </p>
+                </div>
+
+                <!-- 3 Step Visivi -->
+                <div class="space-y-2.5">
+                    <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="w-7 h-7 rounded-full bg-sage-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <div class="text-xs text-stone-700 leading-relaxed">
+                            <strong>Tocca uno dei pulsanti qui sotto</strong> per copiare automaticamente in memoria il tuo diario o la domanda per la foto del piatto.
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="w-7 h-7 rounded-full bg-sage-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <div class="text-xs text-stone-700 leading-relaxed">
+                            <strong>Apri l'app di Intelligenza Artificiale che hai sul cellulare</strong> (Gemini, ChatGPT, Copilot o quella che usi di solito).
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
+                        <span class="w-7 h-7 rounded-full bg-sage-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <div class="text-xs text-stone-700 leading-relaxed">
+                            <strong>Tocca lo spazio in basso dove scrivi i messaggi</strong> (esattamente come su WhatsApp), tieni premuto il dito, scegli <strong>Incolla</strong> e premi la freccia <strong>Invio</strong>!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PULSANTE 1: COPIA IL DIARIO DI OGGI -->
+                <div class="pt-1 space-y-2">
+                    <button type="button" onclick="copyDiaryForAI()" class="w-full py-4 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-sm shadow-md active:scale-98 transition flex items-center justify-center gap-2">
+                        <span>📋</span> Copia il Diario di Oggi per la tua IA
+                    </button>
+                    <p class="text-[11px] text-stone-500 text-center">
+                        Include i tuoi dati, il profilo salute, le dosi esatte Sheko (se attive), i pasti, l'acqua, il movimento e le regole del metodo 2.1.
+                    </p>
+                </div>
+
+                <!-- PULSANTE 2: COPIA DOMANDA PER FOTO PIATTO -->
+                <div class="pt-3 border-t border-stone-100 space-y-2">
+                    <button type="button" onclick="copyPhotoPromptForAI()" class="w-full py-3.5 px-5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-sm shadow-sm active:scale-98 transition flex items-center justify-center gap-2">
+                        <span>📸</span> Copia domanda per Foto Piatto
+                    </button>
+                    <p class="text-[11px] text-stone-500 text-center leading-relaxed">
+                        Vuoi fotografare un piatto per farti stimare le calorie? Tocca questo tasto, apri la tua IA, allega la foto con il tasto <strong>+ / Fotocamera</strong>, incolla il testo e invia!
+                    </p>
+                </div>
+            </div>
+
+            <!-- ANTEPRIMA DEL TESTO PREPARATO -->
+            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Anteprima testo pronto</h3>
+                    <span class="text-[11px] text-sage-700 font-semibold">Aggiornato in tempo reale</span>
+                </div>
+                <textarea id="ai-prompt-preview" readonly rows="8" class="w-full rounded-2xl border border-stone-200 bg-stone-50 p-3 text-xs font-mono text-stone-700 focus:outline-none"></textarea>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- BARRA DI NAVIGAZIONE FISSA IN BASSO (5 SCHEDE GRANDI)     -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-1 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+            <button type="button" onclick="switchTab('oggi')" id="nav-oggi" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-sage-700 bg-sage-50 font-extrabold">
+                <span class="text-lg leading-none mb-1">🏠</span>
+                <span class="text-[10px] sm:text-xs">Oggi</span>
+            </button>
+            <button type="button" onclick="switchTab('cibi')" id="nav-cibi" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-stone-500 hover:bg-stone-50 font-semibold">
+                <span class="text-lg leading-none mb-1">🍎</span>
+                <span class="text-[10px] sm:text-xs">Cibi 100g</span>
+            </button>
+            <button type="button" onclick="switchTab('menu')" id="nav-menu" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-stone-500 hover:bg-stone-50 font-semibold">
+                <span class="text-lg leading-none mb-1">🥗</span>
+                <span class="text-[10px] sm:text-xs">Menu &amp; Idee</span>
+            </button>
+            <button type="button" onclick="switchTab('bilancia')" id="nav-bilancia" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-stone-500 hover:bg-stone-50 font-semibold">
+                <span class="text-lg leading-none mb-1">⚖️</span>
+                <span class="text-[10px] sm:text-xs">Peso &amp; Stalli</span>
+            </button>
+            <button type="button" onclick="switchTab('ia')" id="nav-ia" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-stone-500 hover:bg-stone-50 font-semibold">
+                <span class="text-lg leading-none mb-1">✨</span>
+                <span class="text-[10px] sm:text-xs">Aiuto IA</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODALE AGGIUNTA CIBO DA ARCHIVIO (SCELTA GRAMMI E PASTO)  -->
+    <!-- ========================================================= -->
+    <div id="food-gram-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 fade-in">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span id="modal-food-cat" class="text-[11px] font-bold uppercase tracking-wider text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full">Categoria</span>
+                    <h3 id="modal-food-name" class="text-lg font-extrabold text-stone-800 mt-1">Nome Alimento</h3>
+                    <p id="modal-food-100g" class="text-xs text-stone-500">Valori per 100g: 0 kcal</p>
+                </div>
+                <button type="button" onclick="closeFoodGramModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <div id="modal-food-health-note" class="text-xs p-3 rounded-2xl bg-stone-50 border border-stone-200 text-stone-700"></div>
+
+            <div>
+                <label for="modal-grams-input" class="text-xs font-bold text-stone-700 block mb-1">Quanti grammi hai mangiato?</label>
+                <div class="flex items-center gap-2">
+                    <input type="number" id="modal-grams-input" value="100" min="1" max="2000" oninput="updateModalGramsPreview()" class="flex-1 rounded-2xl border-2 border-sage-400 bg-white px-4 py-3 text-lg font-extrabold text-stone-800 focus:outline-none">
+                    <span class="text-sm font-extrabold text-stone-500">grammi</span>
+                </div>
+                <!-- Porzioni rapide -->
+                <div class="flex gap-1.5 mt-2">
+                    <button type="button" onclick="setModalGrams(50)" class="flex-1 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">50g</button>
+                    <button type="button" onclick="setModalGrams(80)" class="flex-1 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">80g</button>
+                    <button type="button" onclick="setModalGrams(100)" class="flex-1 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">100g</button>
+                    <button type="button" onclick="setModalGrams(150)" class="flex-1 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">150g</button>
+                    <button type="button" onclick="setModalGrams(200)" class="flex-1 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">200g</button>
+                </div>
+            </div>
+
+            <div class="bg-sage-50 rounded-2xl p-3.5 border border-sage-200 flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-sage-800 block">Totale Porzione:</span>
+                    <span id="modal-calc-macros" class="text-[11px] text-sage-700">Prot: 0g • Carb: 0g • Gras: 0g</span>
+                </div>
+                <div class="text-right">
+                    <span id="modal-calc-kcal" class="text-xl font-extrabold text-sage-800">0</span>
+                    <span class="text-xs font-bold text-sage-700">kcal</span>
+                </div>
+            </div>
+
+            <div>
+                <span class="text-xs font-bold text-stone-700 block mb-1.5">A quale pasto vuoi aggiungerlo?</span>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="confirmAddFoodFromModal('colazione')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Colazione</button>
+                    <button type="button" onclick="confirmAddFoodFromModal('pranzo')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Pranzo</button>
+                    <button type="button" onclick="confirmAddFoodFromModal('spuntino')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Spuntino</button>
+                    <button type="button" onclick="confirmAddFoodFromModal('cena')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Cena</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LOGICA APPLICAZIONE COMPLETA (100% OFFLINE & SANDBOX SAFE) -->
+    <!-- ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. STORAGE SICURO (Funziona sia su telefono sia in sandbox)
+        // ---------------------------------------------------------
+        const memoryFallbackStorage = {};
+        const SafeStorage = {
+            getItem(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return Object.prototype.hasOwnProperty.call(memoryFallbackStorage, key) ? memoryFallbackStorage[key] : null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {
+                    memoryFallbackStorage[key] = value;
+                }
+            }
+        };
+
+        // ---------------------------------------------------------
+        // 2. DATI UFFICIALI SHEKO (9 COMBINAZIONI + 412 KCAL/100g)
+        // ---------------------------------------------------------
+        const SHEKO_POWDER_100G = {
+            kcal: 412,
+            p: 42.0,
+            c: 32.0,
+            f: 11.0
+        };
+
+        const SHEKO_BASES = [
+            { id: 'ps', name: 'Latte parzialmente scremato', qty: 275, unit: 'ml', powder: 18, defaultKcal100: 47, p100: 3.3, c100: 4.9, f100: 1.6 },
+            { id: 'sl', name: 'Latte senza lattosio', qty: 275, unit: 'ml', powder: 18, defaultKcal100: 47, p100: 3.3, c100: 4.9, f100: 1.6 },
+            { id: 'mandorla', name: 'Latte di mandorle', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 24, p100: 0.5, c100: 3.0, f100: 1.1 },
+            { id: 'soia', name: 'Latte di soia', qty: 275, unit: 'ml', powder: 27, defaultKcal100: 38, p100: 3.3, c100: 1.8, f100: 1.8 },
+            { id: 'avena', name: 'Latte di avena', qty: 350, unit: 'ml', powder: 25, defaultKcal100: 45, p100: 0.8, c100: 7.0, f100: 1.5 },
+            { id: 'riso', name: 'Latte di riso', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 58, p100: 0.2, c100: 11.5, f100: 1.0 },
+            { id: 'cocco', name: 'Latte di cocco (da bere)', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 20, p100: 0.2, c100: 2.0, f100: 1.5 },
+            { id: 'yogurt', name: 'Yogurt magro o Skyr', qty: 200, unit: 'g', powder: 18, defaultKcal100: 55, p100: 8.5, c100: 4.0, f100: 0.2 },
+            { id: 'kefir', name: 'Kefir', qty: 200, unit: 'g', powder: 18, defaultKcal100: 45, p100: 3.5, c100: 4.0, f100: 1.5 }
+        ];
+
+        // ---------------------------------------------------------
+        // 3. ARCHIVIO OFFLINE DI OLTRE 210 CIBI ITALIANI PER 100g
+        // ---------------------------------------------------------
+        // Tag salute: sugar (alto zucchero/IG), satFat (grassi saturi/colesterolo), lactose (lattosio), gluten (glutine)
+        const DEFAULT_FOOD_DB = [
+            // VERDURE & ORTAGGI
+            { id: 'f118', name: 'Zucchine', cat: 'Verdure & Ortaggi', kcal: 16, p: 1.3, c: 2.5, f: 0.1, tags: [] },
+            { id: 'f119', name: 'Melanzane', cat: 'Verdure & Ortaggi', kcal: 24, p: 1.1, c: 4.5, f: 0.2, tags: [] },
+            { id: 'f120', name: 'Peperoni rossi / gialli / verdi', cat: 'Verdure & Ortaggi', kcal: 26, p: 0.9, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f121', name: 'Pomodori da insalata / cuore di bue', cat: 'Verdure & Ortaggi', kcal: 19, p: 1.0, c: 3.5, f: 0.2, tags: [] },
+            { id: 'f122', name: 'Pomodorini ciliegino / datterino', cat: 'Verdure & Ortaggi', kcal: 22, p: 1.1, c: 4.0, f: 0.2, tags: [] },
+            { id: 'f123', name: 'Passata / Polpa di pomodoro', cat: 'Verdure & Ortaggi', kcal: 28, p: 1.3, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f124', name: 'Lattuga / Insalata gentile / Iceberg', cat: 'Verdure & Ortaggi', kcal: 14, p: 1.2, c: 2.0, f: 0.2, tags: [] },
+            { id: 'f125', name: 'Rucola / Valeriana / Songino', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.5, c: 3.5, f: 0.3, tags: [] },
+            { id: 'f126', name: 'Radicchio rosso / Cicoria / Catalogna', cat: 'Verdure & Ortaggi', kcal: 18, p: 1.4, c: 2.5, f: 0.2, tags: [] },
+            { id: 'f127', name: 'Spinaci freschi o surgelati', cat: 'Verdure & Ortaggi', kcal: 24, p: 2.9, c: 3.0, f: 0.4, tags: [] },
+            { id: 'f128', name: 'Bietole / Coste / Friarielli', cat: 'Verdure & Ortaggi', kcal: 21, p: 1.8, c: 3.2, f: 0.2, tags: [] },
+            { id: 'f129', name: 'Broccoli / Broccoletti', cat: 'Verdure & Ortaggi', kcal: 31, p: 3.0, c: 4.5, f: 0.3, tags: [] },
+            { id: 'f130', name: 'Cavolfiore / Cavolo romanesco', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.0, c: 4.0, f: 0.2, tags: [] },
+            { id: 'f131', name: 'Cavolo cappuccio / Verza / Cavolo nero', cat: 'Verdure & Ortaggi', kcal: 27, p: 2.0, c: 4.5, f: 0.2, tags: [] },
+            { id: 'f132', name: 'Cavoletti di Bruxelles', cat: 'Verdure & Ortaggi', kcal: 42, p: 3.4, c: 6.5, f: 0.4, tags: [] },
+            { id: 'f133', name: 'Finocchi', cat: 'Verdure & Ortaggi', kcal: 15, p: 1.2, c: 2.2, f: 0.1, tags: [] },
+            { id: 'f134', name: 'Cetrioli', cat: 'Verdure & Ortaggi', kcal: 14, p: 0.7, c: 2.4, f: 0.1, tags: [] },
+            { id: 'f135', name: 'Sedano', cat: 'Verdure & Ortaggi', kcal: 16, p: 0.8, c: 2.5, f: 0.2, tags: [] },
+            { id: 'f136', name: 'Carote', cat: 'Verdure & Ortaggi', kcal: 35, p: 1.1, c: 7.6, f: 0.2, tags: [] },
+            { id: 'f137', name: 'Fagiolini', cat: 'Verdure & Ortaggi', kcal: 24, p: 2.1, c: 4.0, f: 0.1, tags: [] },
+            { id: 'f138', name: 'Asparagi', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.8, c: 3.3, f: 0.2, tags: [] },
+            { id: 'f139', name: 'Carciofi', cat: 'Verdure & Ortaggi', kcal: 33, p: 2.7, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f140', name: 'Funghi champignon / pleurotus', cat: 'Verdure & Ortaggi', kcal: 22, p: 2.5, c: 2.0, f: 0.3, tags: [] },
+            { id: 'f141', name: 'Funghi porcini freschi', cat: 'Verdure & Ortaggi', kcal: 28, p: 3.1, c: 3.0, f: 0.4, tags: [] },
+            { id: 'f142', name: 'Zucca gialla', cat: 'Verdure & Ortaggi', kcal: 26, p: 1.1, c: 5.5, f: 0.1, tags: [] },
+            { id: 'f143', name: 'Cipolla / Scalogno / Porro', cat: 'Verdure & Ortaggi', kcal: 32, p: 1.2, c: 6.5, f: 0.1, tags: [] },
+            { id: 'f144', name: 'Ravanelli / Rape', cat: 'Verdure & Ortaggi', kcal: 18, p: 0.9, c: 3.2, f: 0.1, tags: [] },
+            { id: 'f145', name: 'Minestrone di verdure (senza pasta/patate)', cat: 'Verdure & Ortaggi', kcal: 32, p: 1.8, c: 5.5, f: 0.3, tags: [] },
+
+            // CEREALI, PASTA, PANE & LEGUMI
+            { id: 'f1', name: 'Pasta di semola (cruda)', cat: 'Cereali, Pasta & Legumi', kcal: 353, p: 13.0, c: 72.0, f: 1.5, tags: ['gluten'] },
+            { id: 'f2', name: 'Pasta integrale (cruda)', cat: 'Cereali, Pasta & Legumi', kcal: 340, p: 13.5, c: 66.0, f: 2.2, tags: ['gluten'] },
+            { id: 'f3', name: 'Pasta all\'uovo secca (cruda)', cat: 'Cereali, Pasta & Legumi', kcal: 375, p: 14.5, c: 69.0, f: 4.0, tags: ['gluten'] },
+            { id: 'f4', name: 'Pasta senza glutine (mais/riso)', cat: 'Cereali, Pasta & Legumi', kcal: 355, p: 7.0, c: 78.0, f: 1.2, tags: [] },
+            { id: 'f5', name: 'Riso bianco / Carnaroli (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 358, p: 7.0, c: 80.0, f: 0.6, tags: ['sugar'] },
+            { id: 'f6', name: 'Riso Basmati (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 350, p: 8.5, c: 77.0, f: 0.8, tags: [] },
+            { id: 'f7', name: 'Riso integrale / Venere / Rosso (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 345, p: 7.5, c: 73.0, f: 2.5, tags: [] },
+            { id: 'f8', name: 'Farro perlato / decorticato (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 335, p: 14.0, c: 67.0, f: 2.2, tags: ['gluten'] },
+            { id: 'f9', name: 'Orzo perlato (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 332, p: 10.5, c: 70.0, f: 1.5, tags: ['gluten'] },
+            { id: 'f10', name: 'Couscous di semola (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 356, p: 12.5, c: 72.0, f: 1.2, tags: ['gluten'] },
+            { id: 'f11', name: 'Quinoa (cruda)', cat: 'Cereali, Pasta & Legumi', kcal: 368, p: 14.0, c: 64.0, f: 6.0, tags: [] },
+            { id: 'f12', name: 'Grano saraceno (crudo)', cat: 'Cereali, Pasta & Legumi', kcal: 343, p: 13.0, c: 71.0, f: 3.4, tags: [] },
+            { id: 'f13', name: 'Polenta / Farina di mais (cruda)', cat: 'Cereali, Pasta & Legumi', kcal: 355, p: 8.0, c: 77.0, f: 1.5, tags: [] },
+            { id: 'f14', name: 'Polenta già cotta', cat: 'Cereali, Pasta & Legumi', kcal: 85, p: 2.0, c: 18.0, f: 0.4, tags: [] },
+            { id: 'f15', name: 'Fiocchi d\'avena', cat: 'Cereali, Pasta & Legumi', kcal: 375, p: 13.0, c: 60.0, f: 7.0, tags: [] },
+            { id: 'f16', name: 'Pane comune bianco', cat: 'Cereali, Pasta & Legumi', kcal: 265, p: 8.5, c: 56.0, f: 0.8, tags: ['gluten', 'sugar'] },
+            { id: 'f17', name: 'Pane integrale', cat: 'Cereali, Pasta & Legumi', kcal: 245, p: 8.5, c: 48.0, f: 1.5, tags: ['gluten'] },
+            { id: 'f18', name: 'Pane di segale', cat: 'Cereali, Pasta & Legumi', kcal: 230, p: 7.5, c: 46.0, f: 1.2, tags: ['gluten'] },
+            { id: 'f19', name: 'Pane ai cereali / semi', cat: 'Cereali, Pasta & Legumi', kcal: 260, p: 9.5, c: 46.0, f: 4.0, tags: ['gluten'] },
+            { id: 'f20', name: 'Pane azzimo', cat: 'Cereali, Pasta & Legumi', kcal: 375, p: 11.0, c: 78.0, f: 1.2, tags: ['gluten'] },
+            { id: 'f21', name: 'Fette biscottate classiche', cat: 'Cereali, Pasta & Legumi', kcal: 410, p: 11.0, c: 76.0, f: 6.0, tags: ['gluten', 'sugar'] },
+            { id: 'f22', name: 'Fette biscottate integrali', cat: 'Cereali, Pasta & Legumi', kcal: 395, p: 11.5, c: 70.0, f: 6.5, tags: ['gluten'] },
+            { id: 'f23', name: 'Gallette di riso', cat: 'Cereali, Pasta & Legumi', kcal: 385, p: 8.0, c: 82.0, f: 2.0, tags: ['sugar'] },
+            { id: 'f24', name: 'Gallette di mais / grano saraceno', cat: 'Cereali, Pasta & Legumi', kcal: 380, p: 8.5, c: 80.0, f: 2.2, tags: [] },
+            { id: 'f25', name: 'Cracker non salati / integrali', cat: 'Cereali, Pasta & Legumi', kcal: 425, p: 10.0, c: 70.0, f: 11.0, tags: ['gluten'] },
+            { id: 'f26', name: 'Grissini torinesi', cat: 'Cereali, Pasta & Legumi', kcal: 430, p: 11.5, c: 71.0, f: 10.5, tags: ['gluten'] },
+            { id: 'f27', name: 'Patate fresche (crude)', cat: 'Cereali, Pasta & Legumi', kcal: 77, p: 2.0, c: 17.5, f: 0.1, tags: [] },
+            { id: 'f28', name: 'Patate lesse', cat: 'Cereali, Pasta & Legumi', kcal: 82, p: 2.0, c: 18.5, f: 0.1, tags: [] },
+            { id: 'f29', name: 'Patate dolci (americane)', cat: 'Cereali, Pasta & Legumi', kcal: 86, p: 1.6, c: 20.0, f: 0.1, tags: [] },
+            { id: 'f30', name: 'Gnocchi di patate', cat: 'Cereali, Pasta & Legumi', kcal: 155, p: 3.5, c: 33.0, f: 0.5, tags: ['gluten'] },
+            { id: 'f31', name: 'Lenticchie (lessate / in vetro)', cat: 'Cereali, Pasta & Legumi', kcal: 92, p: 7.0, c: 16.0, f: 0.4, tags: [] },
+            { id: 'f32', name: 'Lenticchie secche (crude)', cat: 'Cereali, Pasta & Legumi', kcal: 325, p: 23.0, c: 51.0, f: 1.0, tags: [] },
+            { id: 'f33', name: 'Ceci (lessati / in vetro)', cat: 'Cereali, Pasta & Legumi', kcal: 120, p: 7.0, c: 18.0, f: 2.0, tags: [] },
+            { id: 'f34', name: 'Ceci secchi (crudi)', cat: 'Cereali, Pasta & Legumi', kcal: 345, p: 20.5, c: 54.0, f: 6.0, tags: [] },
+            { id: 'f35', name: 'Fagioli borlotti / cannellini (lessati)', cat: 'Cereali, Pasta & Legumi', kcal: 102, p: 7.5, c: 17.0, f: 0.5, tags: [] },
+            { id: 'f36', name: 'Fagioli neri / rossi (lessati)', cat: 'Cereali, Pasta & Legumi', kcal: 108, p: 8.0, c: 18.0, f: 0.5, tags: [] },
+            { id: 'f37', name: 'Piselli freschi o surgelati', cat: 'Cereali, Pasta & Legumi', kcal: 72, p: 5.5, c: 11.0, f: 0.4, tags: [] },
+            { id: 'f38', name: 'Fave fresche', cat: 'Cereali, Pasta & Legumi', kcal: 68, p: 5.2, c: 10.5, f: 0.4, tags: [] },
+            { id: 'f39', name: 'Edamame (fagioli di soia)', cat: 'Cereali, Pasta & Legumi', kcal: 122, p: 11.0, c: 10.0, f: 5.0, tags: [] },
+            { id: 'f40', name: 'Tofu al naturale', cat: 'Cereali, Pasta & Legumi', kcal: 125, p: 13.0, c: 2.0, f: 7.0, tags: [] },
+
+            // CARNI & AFFETTATI
+            { id: 'f41', name: 'Petto di pollo (senza pelle)', cat: 'Carni & Affettati', kcal: 100, p: 23.3, c: 0.0, f: 0.8, tags: [] },
+            { id: 'f42', name: 'Coscia / Sovracoscia di pollo (senza pelle)', cat: 'Carni & Affettati', kcal: 125, p: 20.5, c: 0.0, f: 4.5, tags: [] },
+            { id: 'f43', name: 'Pollo allo spiedo (con pelle)', cat: 'Carni & Affettati', kcal: 215, p: 24.0, c: 0.0, f: 13.0, tags: ['satFat'] },
+            { id: 'f44', name: 'Fesa / Petto di tacchino', cat: 'Carni & Affettati', kcal: 107, p: 24.0, c: 0.0, f: 1.2, tags: [] },
+            { id: 'f45', name: 'Manzo / Bovino adulto (taglio magro / fesa)', cat: 'Carni & Affettati', kcal: 115, p: 21.5, c: 0.0, f: 3.0, tags: [] },
+            { id: 'f46', name: 'Filetto di manzo / bovino', cat: 'Carni & Affettati', kcal: 127, p: 20.5, c: 0.0, f: 5.0, tags: [] },
+            { id: 'f47', name: 'Controfiletto / Entrecôte di manzo', cat: 'Carni & Affettati', kcal: 165, p: 21.0, c: 0.0, f: 9.0, tags: ['satFat'] },
+            { id: 'f48', name: 'Macinato di manzo magro (sceltissimo)', cat: 'Carni & Affettati', kcal: 135, p: 21.0, c: 0.0, f: 5.5, tags: [] },
+            { id: 'f49', name: 'Macinato misto (bovino e suino)', cat: 'Carni & Affettati', kcal: 235, p: 18.5, c: 0.0, f: 17.5, tags: ['satFat'] },
+            { id: 'f50', name: 'Hamburger di manzo magro', cat: 'Carni & Affettati', kcal: 175, p: 20.0, c: 0.0, f: 10.0, tags: ['satFat'] },
+            { id: 'f51', name: 'Fettina di vitello magra', cat: 'Carni & Affettati', kcal: 108, p: 20.7, c: 0.0, f: 2.7, tags: [] },
+            { id: 'f52', name: 'Arista / Lonza di maiale magra', cat: 'Carni & Affettati', kcal: 145, p: 21.5, c: 0.0, f: 6.0, tags: [] },
+            { id: 'f53', name: 'Filetto di maiale', cat: 'Carni & Affettati', kcal: 132, p: 21.0, c: 0.0, f: 5.0, tags: [] },
+            { id: 'f54', name: 'Braciola / Costolette di maiale', cat: 'Carni & Affettati', kcal: 240, p: 19.0, c: 0.0, f: 18.0, tags: ['satFat'] },
+            { id: 'f55', name: 'Salsiccia fresca di suino', cat: 'Carni & Affettati', kcal: 304, p: 15.5, c: 0.5, f: 26.5, tags: ['satFat'] },
+            { id: 'f56', name: 'Carne di coniglio magra', cat: 'Carni & Affettati', kcal: 118, p: 20.0, c: 0.0, f: 4.3, tags: [] },
+            { id: 'f57', name: 'Agnello / Abbacchio (coscio magro)', cat: 'Carni & Affettati', kcal: 162, p: 20.0, c: 0.0, f: 8.8, tags: ['satFat'] },
+            { id: 'f58', name: 'Carne di cavallo magra', cat: 'Carni & Affettati', kcal: 115, p: 21.5, c: 0.0, f: 2.8, tags: [] },
+            { id: 'f59', name: 'Bresaola della Valtellina', cat: 'Carni & Affettati', kcal: 151, p: 32.0, c: 0.0, f: 2.6, tags: [] },
+            { id: 'f60', name: 'Carpaccio di manzo', cat: 'Carni & Affettati', kcal: 115, p: 21.5, c: 0.0, f: 3.0, tags: [] },
+            { id: 'f61', name: 'Prosciutto crudo sgrassato', cat: 'Carni & Affettati', kcal: 160, p: 27.0, c: 0.0, f: 5.5, tags: [] },
+            { id: 'f62', name: 'Prosciutto crudo con grasso', cat: 'Carni & Affettati', kcal: 268, p: 25.0, c: 0.0, f: 18.5, tags: ['satFat'] },
+            { id: 'f63', name: 'Prosciutto cotto magro / alta qualità', cat: 'Carni & Affettati', kcal: 132, p: 20.0, c: 0.9, f: 5.0, tags: [] },
+            { id: 'f64', name: 'Fesa di tacchino arrosto (affettato)', cat: 'Carni & Affettati', kcal: 105, p: 21.0, c: 1.0, f: 1.8, tags: [] },
+            { id: 'f65', name: 'Speck dell\'Alto Adige sgrassato', cat: 'Carni & Affettati', kcal: 215, p: 28.0, c: 0.5, f: 11.0, tags: ['satFat'] },
+            { id: 'f66', name: 'Mortadella di Bologna', cat: 'Carni & Affettati', kcal: 317, p: 14.7, c: 1.5, f: 28.0, tags: ['satFat'] },
+            { id: 'f67', name: 'Salame Milano / Felino / Napoli', cat: 'Carni & Affettati', kcal: 385, p: 24.0, c: 1.0, f: 31.5, tags: ['satFat'] },
+            { id: 'f68', name: 'Würstel di pollo / tacchino', cat: 'Carni & Affettati', kcal: 210, p: 13.5, c: 2.5, f: 16.0, tags: ['satFat'] },
+
+            // PESCE & MARE
+            { id: 'f69', name: 'Merluzzo / Nasello fresco o surgelato', cat: 'Pesce & Mare', kcal: 71, p: 17.0, c: 0.0, f: 0.3, tags: [] },
+            { id: 'f70', name: 'Platessa / Sogliola (filetti)', cat: 'Pesce & Mare', kcal: 82, p: 17.0, c: 0.5, f: 1.2, tags: [] },
+            { id: 'f71', name: 'Orata (filetto)', cat: 'Pesce & Mare', kcal: 105, p: 19.5, c: 0.0, f: 3.0, tags: [] },
+            { id: 'f72', name: 'Branzino / Spigola (filetto)', cat: 'Pesce & Mare', kcal: 97, p: 18.5, c: 0.0, f: 2.5, tags: [] },
+            { id: 'f73', name: 'Trota salmonata / iridea', cat: 'Pesce & Mare', kcal: 118, p: 19.0, c: 0.0, f: 4.5, tags: [] },
+            { id: 'f74', name: 'Pesce spada (trancio)', cat: 'Pesce & Mare', kcal: 121, p: 19.5, c: 0.0, f: 4.5, tags: [] },
+            { id: 'f75', name: 'Salmone fresco', cat: 'Pesce & Mare', kcal: 208, p: 20.0, c: 0.0, f: 13.0, tags: [] },
+            { id: 'f76', name: 'Salmone affumicato', cat: 'Pesce & Mare', kcal: 175, p: 21.0, c: 0.0, f: 10.0, tags: [] },
+            { id: 'f77', name: 'Tonno fresco', cat: 'Pesce & Mare', kcal: 130, p: 23.0, c: 0.0, f: 4.0, tags: [] },
+            { id: 'f78', name: 'Tonno al naturale (sgocciolato)', cat: 'Pesce & Mare', kcal: 103, p: 25.0, c: 0.0, f: 0.5, tags: [] },
+            { id: 'f79', name: 'Tonno sott\'olio (sgocciolato)', cat: 'Pesce & Mare', kcal: 192, p: 25.0, c: 0.0, f: 10.0, tags: [] },
+            { id: 'f80', name: 'Sgombro fresco / al naturale', cat: 'Pesce & Mare', kcal: 165, p: 20.0, c: 0.0, f: 9.0, tags: [] },
+            { id: 'f81', name: 'Alici / Acciughe / Sardine fresche', cat: 'Pesce & Mare', kcal: 130, p: 18.5, c: 0.5, f: 6.0, tags: [] },
+            { id: 'f82', name: 'Baccalà ammollato', cat: 'Pesce & Mare', kcal: 95, p: 21.5, c: 0.0, f: 0.8, tags: [] },
+            { id: 'f83', name: 'Gamberetti / Mazzancolle / Scampi', cat: 'Pesce & Mare', kcal: 71, p: 15.0, c: 0.5, f: 0.6, tags: [] },
+            { id: 'f84', name: 'Calamari / Totani', cat: 'Pesce & Mare', kcal: 68, p: 13.5, c: 0.8, f: 1.2, tags: [] },
+            { id: 'f85', name: 'Polpo / Seppie', cat: 'Pesce & Mare', kcal: 62, p: 13.0, c: 0.7, f: 0.8, tags: [] },
+            { id: 'f86', name: 'Cozze / Vongole (solo polpa)', cat: 'Pesce & Mare', kcal: 78, p: 11.5, c: 2.5, f: 2.2, tags: [] },
+
+            // FORMAGGI, LATTICINI & UOVA
+            { id: 'f87', name: 'Uova intere di gallina (1 uovo ≈ 60g)', cat: 'Formaggi, Latticini & Uova', kcal: 128, p: 12.4, c: 0.7, f: 8.7, tags: [] },
+            { id: 'f88', name: 'Albume d\'uovo', cat: 'Formaggi, Latticini & Uova', kcal: 43, p: 10.7, c: 0.0, f: 0.0, tags: [] },
+            { id: 'f89', name: 'Tuorlo d\'uovo', cat: 'Formaggi, Latticini & Uova', kcal: 325, p: 15.8, c: 0.5, f: 29.0, tags: ['satFat'] },
+            { id: 'f90', name: 'Latte parzialmente scremato', cat: 'Formaggi, Latticini & Uova', kcal: 47, p: 3.3, c: 4.9, f: 1.6, tags: ['lactose'] },
+            { id: 'f91', name: 'Latte scremato', cat: 'Formaggi, Latticini & Uova', kcal: 35, p: 3.4, c: 5.0, f: 0.2, tags: ['lactose'] },
+            { id: 'f92', name: 'Latte intero', cat: 'Formaggi, Latticini & Uova', kcal: 64, p: 3.3, c: 4.8, f: 3.6, tags: ['lactose', 'satFat'] },
+            { id: 'f93', name: 'Latte senza lattosio PS', cat: 'Formaggi, Latticini & Uova', kcal: 47, p: 3.3, c: 4.9, f: 1.6, tags: [] },
+            { id: 'f94', name: 'Yogurt greco 0% grassi', cat: 'Formaggi, Latticini & Uova', kcal: 54, p: 10.3, c: 3.6, f: 0.0, tags: ['lactose'] },
+            { id: 'f95', name: 'Yogurt greco 2% grassi', cat: 'Formaggi, Latticini & Uova', kcal: 73, p: 9.5, c: 3.8, f: 2.0, tags: ['lactose'] },
+            { id: 'f96', name: 'Yogurt bianco magro naturale', cat: 'Formaggi, Latticini & Uova', kcal: 42, p: 4.2, c: 5.0, f: 0.3, tags: ['lactose'] },
+            { id: 'f97', name: 'Yogurt bianco intero naturale', cat: 'Formaggi, Latticini & Uova', kcal: 66, p: 3.8, c: 4.5, f: 3.7, tags: ['lactose', 'satFat'] },
+            { id: 'f98', name: 'Skyr bianco naturale', cat: 'Formaggi, Latticini & Uova', kcal: 62, p: 11.0, c: 4.0, f: 0.2, tags: ['lactose'] },
+            { id: 'f99', name: 'Kefir bianco naturale', cat: 'Formaggi, Latticini & Uova', kcal: 45, p: 3.5, c: 4.0, f: 1.5, tags: [] },
+            { id: 'f100', name: 'Fiocchi di latte magri', cat: 'Formaggi, Latticini & Uova', kcal: 98, p: 12.5, c: 3.0, f: 4.0, tags: ['lactose'] },
+            { id: 'f101', name: 'Ricotta vaccina', cat: 'Formaggi, Latticini & Uova', kcal: 146, p: 8.8, c: 3.5, f: 10.9, tags: ['lactose', 'satFat'] },
+            { id: 'f102', name: 'Ricotta di pecora', cat: 'Formaggi, Latticini & Uova', kcal: 174, p: 8.5, c: 3.2, f: 14.0, tags: ['lactose', 'satFat'] },
+            { id: 'f103', name: 'Primo sale / Giuncata', cat: 'Formaggi, Latticini & Uova', kcal: 235, p: 16.5, c: 1.5, f: 18.0, tags: ['lactose', 'satFat'] },
+            { id: 'f104', name: 'Mozzarella vaccina (fior di latte)', cat: 'Formaggi, Latticini & Uova', kcal: 253, p: 18.7, c: 0.7, f: 19.5, tags: ['lactose', 'satFat'] },
+            { id: 'f105', name: 'Mozzarella light', cat: 'Formaggi, Latticini & Uova', kcal: 163, p: 20.0, c: 1.0, f: 9.0, tags: ['lactose'] },
+            { id: 'f106', name: 'Mozzarella di bufala', cat: 'Formaggi, Latticini & Uova', kcal: 288, p: 16.7, c: 0.4, f: 24.4, tags: ['lactose', 'satFat'] },
+            { id: 'f107', name: 'Formaggio spalmabile classico (es. Philadelphia)', cat: 'Formaggi, Latticini & Uova', kcal: 245, p: 5.5, c: 4.0, f: 23.0, tags: ['lactose', 'satFat'] },
+            { id: 'f108', name: 'Formaggio spalmabile light', cat: 'Formaggi, Latticini & Uova', kcal: 150, p: 7.5, c: 4.5, f: 11.5, tags: ['lactose'] },
+            { id: 'f109', name: 'Stracchino / Crescenza', cat: 'Formaggi, Latticini & Uova', kcal: 300, p: 18.5, c: 0.5, f: 25.0, tags: ['lactose', 'satFat'] },
+            { id: 'f110', name: 'Robiola', cat: 'Formaggi, Latticini & Uova', kcal: 315, p: 14.0, c: 1.5, f: 28.0, tags: ['lactose', 'satFat'] },
+            { id: 'f111', name: 'Feta greca', cat: 'Formaggi, Latticini & Uova', kcal: 264, p: 14.2, c: 4.1, f: 21.3, tags: ['lactose', 'satFat'] },
+            { id: 'f112', name: 'Scamorza dolce / affumicata', cat: 'Formaggi, Latticini & Uova', kcal: 334, p: 25.0, c: 1.0, f: 25.5, tags: ['satFat'] },
+            { id: 'f113', name: 'Provolone dolce / piccante', cat: 'Formaggi, Latticini & Uova', kcal: 365, p: 26.5, c: 2.0, f: 28.0, tags: ['satFat'] },
+            { id: 'f114', name: 'Emmental / Asiago / Fontina', cat: 'Formaggi, Latticini & Uova', kcal: 380, p: 27.0, c: 0.5, f: 30.0, tags: ['satFat'] },
+            { id: 'f115', name: 'Gorgonzola / Brie / Camembert', cat: 'Formaggi, Latticini & Uova', kcal: 330, p: 19.5, c: 0.5, f: 28.0, tags: ['satFat'] },
+            { id: 'f116', name: 'Parmigiano Reggiano / Grana Padano', cat: 'Formaggi, Latticini & Uova', kcal: 392, p: 33.0, c: 0.0, f: 28.0, tags: ['satFat'] },
+            { id: 'f117', name: 'Pecorino Romano / Sardo', cat: 'Formaggi, Latticini & Uova', kcal: 395, p: 28.0, c: 0.2, f: 32.0, tags: ['satFat'] },
+
+            // VERDURE & ORTAGGI
+            { id: 'f118', name: 'Zucchine', cat: 'Verdure & Ortaggi', kcal: 16, p: 1.3, c: 2.5, f: 0.1, tags: [] },
+            { id: 'f119', name: 'Melanzane', cat: 'Verdure & Ortaggi', kcal: 24, p: 1.1, c: 4.5, f: 0.2, tags: [] },
+            { id: 'f120', name: 'Peperoni rossi / gialli / verdi', cat: 'Verdure & Ortaggi', kcal: 26, p: 0.9, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f121', name: 'Pomodori da insalata / cuore di bue', cat: 'Verdure & Ortaggi', kcal: 19, p: 1.0, c: 3.5, f: 0.2, tags: [] },
+            { id: 'f122', name: 'Pomodorini ciliegino / datterino', cat: 'Verdure & Ortaggi', kcal: 22, p: 1.1, c: 4.0, f: 0.2, tags: [] },
+            { id: 'f123', name: 'Passata / Polpa di pomodoro', cat: 'Verdure & Ortaggi', kcal: 28, p: 1.3, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f124', name: 'Lattuga / Insalata gentile / Iceberg', cat: 'Verdure & Ortaggi', kcal: 14, p: 1.2, c: 2.0, f: 0.2, tags: [] },
+            { id: 'f125', name: 'Rucola / Valeriana / Songino', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.5, c: 3.5, f: 0.3, tags: [] },
+            { id: 'f126', name: 'Radicchio rosso / Cicoria / Catalogna', cat: 'Verdure & Ortaggi', kcal: 18, p: 1.4, c: 2.5, f: 0.2, tags: [] },
+            { id: 'f127', name: 'Spinaci freschi o surgelati', cat: 'Verdure & Ortaggi', kcal: 24, p: 2.9, c: 3.0, f: 0.4, tags: [] },
+            { id: 'f128', name: 'Bietole / Coste / Friarielli', cat: 'Verdure & Ortaggi', kcal: 21, p: 1.8, c: 3.2, f: 0.2, tags: [] },
+            { id: 'f129', name: 'Broccoli / Broccoletti', cat: 'Verdure & Ortaggi', kcal: 31, p: 3.0, c: 4.5, f: 0.3, tags: [] },
+            { id: 'f130', name: 'Cavolfiore / Cavolo romanesco', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.0, c: 4.0, f: 0.2, tags: [] },
+            { id: 'f131', name: 'Cavolo cappuccio / Verza / Cavolo nero', cat: 'Verdure & Ortaggi', kcal: 27, p: 2.0, c: 4.5, f: 0.2, tags: [] },
+            { id: 'f132', name: 'Cavoletti di Bruxelles', cat: 'Verdure & Ortaggi', kcal: 42, p: 3.4, c: 6.5, f: 0.4, tags: [] },
+            { id: 'f133', name: 'Finocchi', cat: 'Verdure & Ortaggi', kcal: 15, p: 1.2, c: 2.2, f: 0.1, tags: [] },
+            { id: 'f134', name: 'Cetrioli', cat: 'Verdure & Ortaggi', kcal: 14, p: 0.7, c: 2.4, f: 0.1, tags: [] },
+            { id: 'f135', name: 'Sedano', cat: 'Verdure & Ortaggi', kcal: 16, p: 0.8, c: 2.5, f: 0.2, tags: [] },
+            { id: 'f136', name: 'Carote', cat: 'Verdure & Ortaggi', kcal: 35, p: 1.1, c: 7.6, f: 0.2, tags: [] },
+            { id: 'f137', name: 'Fagiolini', cat: 'Verdure & Ortaggi', kcal: 24, p: 2.1, c: 4.0, f: 0.1, tags: [] },
+            { id: 'f138', name: 'Asparagi', cat: 'Verdure & Ortaggi', kcal: 25, p: 2.8, c: 3.3, f: 0.2, tags: [] },
+            { id: 'f139', name: 'Carciofi', cat: 'Verdure & Ortaggi', kcal: 33, p: 2.7, c: 5.0, f: 0.2, tags: [] },
+            { id: 'f140', name: 'Funghi champignon / pleurotus', cat: 'Verdure & Ortaggi', kcal: 22, p: 2.5, c: 2.0, f: 0.3, tags: [] },
+            { id: 'f141', name: 'Funghi porcini freschi', cat: 'Verdure & Ortaggi', kcal: 28, p: 3.1, c: 3.0, f: 0.4, tags: [] },
+            { id: 'f142', name: 'Zucca gialla', cat: 'Verdure & Ortaggi', kcal: 26, p: 1.1, c: 5.5, f: 0.1, tags: [] },
+            { id: 'f143', name: 'Cipolla / Scalogno / Porro', cat: 'Verdure & Ortaggi', kcal: 32, p: 1.2, c: 6.5, f: 0.1, tags: [] },
+            { id: 'f144', name: 'Ravanelli / Rape', cat: 'Verdure & Ortaggi', kcal: 18, p: 0.9, c: 3.2, f: 0.1, tags: [] },
+            { id: 'f145', name: 'Minestrone di verdure (senza pasta/patate)', cat: 'Verdure & Ortaggi', kcal: 32, p: 1.8, c: 5.5, f: 0.3, tags: [] },
+
+            // FRUTTA FRESCA & SECCA
+            { id: 'f146', name: 'Mela', cat: 'Frutta Fresca & Secca', kcal: 52, p: 0.3, c: 13.0, f: 0.2, tags: [] },
+            { id: 'f147', name: 'Pera', cat: 'Frutta Fresca & Secca', kcal: 57, p: 0.4, c: 14.0, f: 0.1, tags: [] },
+            { id: 'f148', name: 'Arancia', cat: 'Frutta Fresca & Secca', kcal: 47, p: 0.9, c: 11.0, f: 0.2, tags: [] },
+            { id: 'f149', name: 'Mandarini / Clementine', cat: 'Frutta Fresca & Secca', kcal: 53, p: 0.8, c: 12.8, f: 0.2, tags: [] },
+            { id: 'f150', name: 'Pompelmo', cat: 'Frutta Fresca & Secca', kcal: 38, p: 0.7, c: 9.0, f: 0.1, tags: [] },
+            { id: 'f151', name: 'Kiwi', cat: 'Frutta Fresca & Secca', kcal: 61, p: 1.1, c: 14.0, f: 0.5, tags: [] },
+            { id: 'f152', name: 'Fragole', cat: 'Frutta Fresca & Secca', kcal: 32, p: 0.8, c: 7.0, f: 0.3, tags: [] },
+            { id: 'f153', name: 'Mirtilli / Lamponi / More / Ribes', cat: 'Frutta Fresca & Secca', kcal: 42, p: 0.9, c: 9.0, f: 0.4, tags: [] },
+            { id: 'f154', name: 'Pesca / Nettarina', cat: 'Frutta Fresca & Secca', kcal: 39, p: 0.8, c: 9.0, f: 0.1, tags: [] },
+            { id: 'f155', name: 'Albicocche', cat: 'Frutta Fresca & Secca', kcal: 42, p: 0.9, c: 9.5, f: 0.1, tags: [] },
+            { id: 'f156', name: 'Susine / Prugne fresche', cat: 'Frutta Fresca & Secca', kcal: 46, p: 0.7, c: 11.0, f: 0.2, tags: [] },
+            { id: 'f157', name: 'Ciliegie', cat: 'Frutta Fresca & Secca', kcal: 58, p: 1.0, c: 13.5, f: 0.2, tags: [] },
+            { id: 'f158', name: 'Anguria / Cocomero', cat: 'Frutta Fresca & Secca', kcal: 30, p: 0.6, c: 7.2, f: 0.1, tags: [] },
+            { id: 'f159', name: 'Melone retato / cantalupo', cat: 'Frutta Fresca & Secca', kcal: 34, p: 0.8, c: 8.0, f: 0.2, tags: [] },
+            { id: 'f160', name: 'Ananas fresco', cat: 'Frutta Fresca & Secca', kcal: 50, p: 0.5, c: 12.0, f: 0.1, tags: [] },
+            { id: 'f161', name: 'Melagrana (chicchi)', cat: 'Frutta Fresca & Secca', kcal: 68, p: 1.2, c: 15.5, f: 0.6, tags: [] },
+            { id: 'f162', name: 'Banana', cat: 'Frutta Fresca & Secca', kcal: 89, p: 1.1, c: 21.0, f: 0.3, tags: ['sugar'] },
+            { id: 'f163', name: 'Uva bianca / nera', cat: 'Frutta Fresca & Secca', kcal: 69, p: 0.7, c: 17.0, f: 0.2, tags: ['sugar'] },
+            { id: 'f164', name: 'Fichi freschi / Cachi', cat: 'Frutta Fresca & Secca', kcal: 74, p: 0.8, c: 17.5, f: 0.3, tags: ['sugar'] },
+            { id: 'f165', name: 'Avocado', cat: 'Frutta Fresca & Secca', kcal: 160, p: 2.0, c: 8.5, f: 14.7, tags: [] },
+            { id: 'f166', name: 'Mandorle sgusciate', cat: 'Frutta Fresca & Secca', kcal: 603, p: 21.0, c: 9.0, f: 53.0, tags: [] },
+            { id: 'f167', name: 'Noci sgusciate', cat: 'Frutta Fresca & Secca', kcal: 654, p: 15.0, c: 7.0, f: 65.0, tags: [] },
+            { id: 'f168', name: 'Nocciole sgusciate', cat: 'Frutta Fresca & Secca', kcal: 628, p: 15.0, c: 7.0, f: 61.0, tags: [] },
+            { id: 'f169', name: 'Pistacchi al naturale (sgusciati)', cat: 'Frutta Fresca & Secca', kcal: 562, p: 20.0, c: 18.0, f: 45.0, tags: [] },
+            { id: 'f170', name: 'Anacardi / Arachidi tostate', cat: 'Frutta Fresca & Secca', kcal: 585, p: 21.0, c: 20.0, f: 47.0, tags: [] },
+            { id: 'f171', name: 'Pinoli / Semi di girasole / zucca', cat: 'Frutta Fresca & Secca', kcal: 575, p: 22.0, c: 13.0, f: 49.0, tags: [] },
+            { id: 'f172', name: 'Semi di chia / lino', cat: 'Frutta Fresca & Secca', kcal: 495, p: 18.0, c: 30.0, f: 32.0, tags: [] },
+
+            // CONDIMENTI, DOLCI & BEVANDE
+            { id: 'f173', name: 'Olio Extra Vergine d\'Oliva (1 cucchiaio ≈ 10g)', cat: 'Condimenti & Dolci', kcal: 884, p: 0.0, c: 0.0, f: 100.0, tags: [] },
+            { id: 'f174', name: 'Burro', cat: 'Condimenti & Dolci', kcal: 717, p: 0.8, c: 0.1, f: 81.0, tags: ['satFat'] },
+            { id: 'f175', name: 'Maionese classica', cat: 'Condimenti & Dolci', kcal: 680, p: 1.2, c: 2.0, f: 74.0, tags: ['satFat'] },
+            { id: 'f176', name: 'Aceto balsamico / Aceto di mele', cat: 'Condimenti & Dolci', kcal: 88, p: 0.5, c: 17.0, f: 0.0, tags: [] },
+            { id: 'f177', name: 'Olive verdi / nere', cat: 'Condimenti & Dolci', kcal: 145, p: 1.0, c: 3.0, f: 14.0, tags: [] },
+            { id: 'f178', name: 'Pesto alla genovese', cat: 'Condimenti & Dolci', kcal: 440, p: 5.0, c: 6.0, f: 44.0, tags: ['satFat'] },
+            { id: 'f179', name: 'Burro d\'arachidi 100%', cat: 'Condimenti & Dolci', kcal: 590, p: 25.0, c: 14.0, f: 49.0, tags: [] },
+            { id: 'f180', name: 'Zucchero bianco / di canna', cat: 'Condimenti & Dolci', kcal: 392, p: 0.0, c: 100.0, f: 0.0, tags: ['sugar'] },
+            { id: 'f181', name: 'Miele', cat: 'Condimenti & Dolci', kcal: 304, p: 0.4, c: 80.0, f: 0.0, tags: ['sugar'] },
+            { id: 'f182', name: 'Marmellata / Confettura classica', cat: 'Condimenti & Dolci', kcal: 260, p: 0.4, c: 64.0, f: 0.1, tags: ['sugar'] },
+            { id: 'f183', name: 'Marmellata 100% frutta (senza zuccheri aggiunti)', cat: 'Condimenti & Dolci', kcal: 130, p: 0.5, c: 31.0, f: 0.1, tags: [] },
+            { id: 'f184', name: 'Cioccolato fondente 85%', cat: 'Condimenti & Dolci', kcal: 580, p: 9.0, c: 22.0, f: 49.0, tags: [] },
+            { id: 'f185', name: 'Cioccolato fondente 70%', cat: 'Condimenti & Dolci', kcal: 550, p: 7.5, c: 34.0, f: 41.0, tags: [] },
+            { id: 'f186', name: 'Cioccolato al latte', cat: 'Condimenti & Dolci', kcal: 535, p: 7.5, c: 58.0, f: 30.0, tags: ['sugar', 'satFat', 'lactose'] },
+            { id: 'f187', name: 'Crema spalmabile alle nocciole', cat: 'Condimenti & Dolci', kcal: 539, p: 6.3, c: 57.5, f: 30.9, tags: ['sugar', 'satFat', 'lactose'] },
+            { id: 'f188', name: 'Biscotti frollini classici', cat: 'Condimenti & Dolci', kcal: 470, p: 6.5, c: 68.0, f: 18.5, tags: ['sugar', 'satFat', 'gluten'] },
+            { id: 'f189', name: 'Biscotti secchi (tipo Oro Saiwa / Petit)', cat: 'Condimenti & Dolci', kcal: 415, p: 7.5, c: 76.0, f: 8.5, tags: ['sugar', 'gluten'] },
+            { id: 'f190', name: 'Cornetto / Brioche vuota da bar', cat: 'Condimenti & Dolci', kcal: 410, p: 7.5, c: 49.0, f: 20.0, tags: ['sugar', 'satFat', 'gluten'] },
+            { id: 'f191', name: 'Crostata alla marmellata', cat: 'Condimenti & Dolci', kcal: 365, p: 5.0, c: 58.0, f: 12.5, tags: ['sugar', 'satFat', 'gluten'] },
+            { id: 'f192', name: 'Tiramisù', cat: 'Condimenti & Dolci', kcal: 295, p: 5.5, c: 28.0, f: 18.0, tags: ['sugar', 'satFat', 'lactose', 'gluten'] },
+            { id: 'f193', name: 'Gelato artigianale alla frutta', cat: 'Condimenti & Dolci', kcal: 135, p: 0.8, c: 31.0, f: 0.5, tags: ['sugar'] },
+            { id: 'f194', name: 'Gelato artigianale alle creme', cat: 'Condimenti & Dolci', kcal: 215, p: 3.8, c: 25.0, f: 11.0, tags: ['sugar', 'satFat', 'lactose'] },
+            { id: 'f195', name: 'Pizza Margherita (1 pizza intera ≈ 320g)', cat: 'Condimenti & Dolci', kcal: 265, p: 11.0, c: 34.0, f: 9.0, tags: ['gluten', 'lactose'] },
+            { id: 'f196', name: 'Pizza Marinara (senza mozzarella)', cat: 'Condimenti & Dolci', kcal: 225, p: 7.5, c: 38.0, f: 4.5, tags: ['gluten'] },
+            { id: 'f197', name: 'Vino rosso / bianco (1 calice ≈ 125ml)', cat: 'Condimenti & Dolci', kcal: 75, p: 0.1, c: 1.5, f: 0.0, tags: [] },
+            { id: 'f198', name: 'Birra chiara (1 lattina ≈ 330ml)', cat: 'Condimenti & Dolci', kcal: 34, p: 0.3, c: 2.8, f: 0.0, tags: ['gluten'] },
+            { id: 'f199', name: 'Succo di frutta 100% (senza zuccheri aggiunti)', cat: 'Condimenti & Dolci', kcal: 46, p: 0.4, c: 10.5, f: 0.1, tags: ['sugar'] },
+            { id: 'f200', name: 'Bibita gassata zuccherata (es. Cola / Aranciata)', cat: 'Condimenti & Dolci', kcal: 42, p: 0.0, c: 10.6, f: 0.0, tags: ['sugar'] },
+            { id: 'f201', name: 'Bibita Zero / Light (senza zucchero)', cat: 'Condimenti & Dolci', kcal: 1, p: 0.0, c: 0.0, f: 0.0, tags: [] },
+            { id: 'f202', name: 'Caffè espresso (senza zucchero)', cat: 'Condimenti & Dolci', kcal: 2, p: 0.1, c: 0.3, f: 0.0, tags: [] },
+            { id: 'f203', name: 'Cappuccino con latte parzialmente scremato (1 tazza ≈ 150ml)', cat: 'Condimenti & Dolci', kcal: 45, p: 3.1, c: 4.6, f: 1.5, tags: ['lactose'] },
+            { id: 'f204', name: 'Tisana / Tè verde / Infuso senza zucchero', cat: 'Condimenti & Dolci', kcal: 1, p: 0.0, c: 0.2, f: 0.0, tags: [] },
+            { id: 'f205', name: 'Bevanda vegetale di soia (senza zuccheri)', cat: 'Condimenti & Dolci', kcal: 35, p: 3.3, c: 1.5, f: 1.8, tags: [] },
+            { id: 'f206', name: 'Bevanda vegetale di mandorla (senza zuccheri)', cat: 'Condimenti & Dolci', kcal: 22, p: 0.5, c: 2.5, f: 1.1, tags: [] },
+            { id: 'f207', name: 'Bevanda vegetale di avena', cat: 'Condimenti & Dolci', kcal: 45, p: 0.8, c: 7.0, f: 1.5, tags: [] },
+            { id: 'f208', name: 'Hummus di ceci', cat: 'Condimenti & Dolci', kcal: 215, p: 7.5, c: 16.0, f: 13.0, tags: [] },
+            { id: 'f209', name: 'Passata / Sugo al basilico pronto', cat: 'Condimenti & Dolci', kcal: 48, p: 1.5, c: 6.5, f: 1.8, tags: [] },
+            { id: 'f210', name: 'Ragù alla bolognese pronto', cat: 'Condimenti & Dolci', kcal: 135, p: 9.5, c: 4.5, f: 8.8, tags: ['satFat'] }
+        ];
+
+        // ---------------------------------------------------------
+        // 4. FRASI MOTIVAZIONALI, STALLI E MOVIMENTO
+        // ---------------------------------------------------------
+        const COACH_MESSAGES = {
+            ok: [
+                "Stai andando alla grande! La costanza quotidiana vale molto più della perfezione. Continua a bere acqua e a rispettare i tuoi pasti con serenità.",
+                "Ogni giornata in cui rispetti il tuo equilibrio calorico è un mattone messo verso il tuo obiettivo. Il tuo corpo sta rispondendo passo dopo passo.",
+                "Ottimo ritmo! Ricorda che dimagrire in modo sano e duraturo non è una corsa di velocità, ma una passeggiata costante che ti cambia le abitudini per sempre."
+            ],
+            stallo: [
+                "💛 <strong>La bilancia è ferma? È normalissimo!</strong> Quando hai già perso diversi chili o ti stai avvicinando al tuo peso forma, il corpo attraversa fasi in cui <em>'fissa'</em> il peso raggiunto e ridistribuisce i liquidi. Non è un fallimento: è il tuo organismo che si assesta!",
+                "📏 <strong>Guarda oltre il numero della bilancia:</strong> Durante gli stalli, spesso la bilancia resta identica per 2-3 settimane mentre perdi centimetri su girovita e fianchi. Controlla i tuoi vestiti e bevi almeno 2 litri d'acqua al giorno per aiutare il corpo a rilasciare la ritenzione.",
+                "🔍 <strong>Piccolo check con serenità:</strong> Se lo stallo dura da più di 2 settimane, controlla con sincerità due cose: 1) non aver aggiunto piccoli extra 'invisibili' (un cucchiaio d'olio in più, un assaggio mentre cucini); 2) aggiungi 15-20 minuti di camminata tranquilla e prediligi cene leggere con proteine e verdure.",
+                "🏔️ <strong>Più ci si avvicina al traguardo, più i passi si fanno lenti:</strong> I primi chili scendono velocemente, mentre gli ultimi richiedono molta più pazienza perché il corpo difende le sue riserve. Chi vince non è chi va veloce all'inizio, ma chi non molla proprio durante lo stallo!"
+            ],
+            sforo: [
+                "🌸 <strong>Nessun senso di colpa!</strong> Un pasto abbondante o una giornata fuori riga non rovinano settimane di impegno. Non saltare mai il pasto successivo per punirti: riprendi subito dal prossimo pasto con leggerezza e bevi tanta acqua.",
+                "💧 <strong>Cosa succede domani sulla bilancia:</strong> Se dopo uno sgarro vedi mezzo chilo o un chilo in più, sappi che è quasi tutta acqua trattenuta dal sale e dai carboidrati. Torna nel tuo range calorico oggi e in 2-3 giorni l'ago scenderà di nuovo.",
+                "🔄 <strong>Riparti subito dal prossimo bicchiere d'acqua:</strong> La differenza tra chi raggiunge l'obiettivo e chi molla sta tutta qui: non trasformare una giornata storta in una settimana intera. Oggi si ricomincia con calma!"
+            ]
+        };
+
+        const MOVEMENT_TIPS = [
+            "👟 <strong>Una camminata di 20-30 minuti</strong> a passo tranquillo dopo pranzo o cena aiuta ad abbassare i picchi di glicemia, sgonfia le gambe e sblocca il metabolismo durante gli stalli!",
+            "🏡 <strong>Non serve andare in palestra:</strong> Anche 15 minuti di movimento dolce in casa, fare le scale al posto dell'ascensore o parcheggiare 5 minuti più lontano a fine settimana fanno una grande differenza.",
+            "🌿 <strong>Muoversi migliora l'umore e riduce la fame nervosa:</strong> Quando ti senti stanca o stressata e vorresti aprire la dispensa, prova prima a fare 10 minuti di stretching o una breve passeggiata all'aria aperta.",
+            "✨ <strong>Costanza dolce:</strong> Meglio 20 minuti di movimento quasi tutti i giorni che un allenamento faticosissimo una volta ogni tanto. Ascolta il tuo corpo e procedi per gradi!"
+        ];
+
+        const MOVEMENT_ITEMS = [
+            "Passeggiata all'aria aperta",
+            "15-20 min movimento in casa",
+            "Scale al posto dell'ascensore",
+            "Stretching / mobilità dolce"
+        ];
+
+        // ---------------------------------------------------------
+        // 5. STATO DELL'APPLICAZIONE
+        // ---------------------------------------------------------
+        let appState = {
+            setupCompleted: false,
+            profile: {
+                useSheko: true,
+                sex: 'F',
+                age: 42,
+                height: 165,
+                startWeight: 78,
+                currentWeight: 78,
+                goalWeight: 65,
+                activity: 1.375,
+                health: ['nessuna'], // 'nessuna', 'diabete', 'colesterolo', 'lattosio', 'glutine'
+                targetKcal: 1350,
+                tdee: 1850
+            },
+            today: {
+                dateStr: new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }),
+                meals: {
+                    colazione: [],
+                    pranzo: [],
+                    spuntino: [],
+                    cena: []
+                },
+                waterGlasses: 0,
+                movements: [],
+                hunger: 5,
+                sweetCraving: false,
+                tiredness: false,
+                notes: ''
+            },
+            shekoSelection: {
+                baseId: 'ps',
+                customKcal100: 47
+            },
+            coach: {
+                mood: 'ok',
+                quoteIndex: 0,
+                moveTipIndex: 0
+            },
+            weightHistory: [],
+            measurementsHistory: [],
+            customFoods: []
+        };
+
+        let activeFoodCategory = 'Tutti';
+        let selectedModalFood = null;
+
+        // ---------------------------------------------------------
+        // 6. INIZIALIZZAZIONE E SALVATAGGIO
+        // ---------------------------------------------------------
+        function loadAppState() {
+            const saved = SafeStorage.getItem('diario_benessere_v3');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = Object.assign({}, appState, parsed);
+                    // Controlla se è cambiato giorno per azzerare il diario giornaliero mantenendo profilo e storico
+                    const currentDay = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+                    if (appState.today.dateStr !== currentDay) {
+                        appState.today = {
+                            dateStr: currentDay,
+                            meals: { colazione: [], pranzo: [], spuntino: [], cena: [] },
+                            waterGlasses: 0,
+                            movements: [],
+                            hunger: 5,
+                            sweetCraving: false,
+                            tiredness: false,
+                            notes: ''
+                        };
+                    }
+                } catch (e) {
+                    // Fallback silenzioso allo stato default
+                }
+            }
+        }
+
+        function saveAppState() {
+            SafeStorage.setItem('diario_benessere_v3', JSON.stringify(appState));
+        }
+
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // ---------------------------------------------------------
+        // 7. GESTIONE CONFIGURAZIONE INIZIALE (WIZARD)
+        // ---------------------------------------------------------
+        function openSetupModal() {
+            // Precompila i campi con i valori attuali del profilo
+            selectSetupSheko(appState.profile.useSheko);
+            selectSetupSex(appState.profile.sex);
+            document.getElementById('setup-age').value = appState.profile.age;
+            document.getElementById('setup-height').value = appState.profile.height;
+            document.getElementById('setup-weight').value = appState.profile.currentWeight;
+            document.getElementById('setup-goal').value = appState.profile.goalWeight;
+            document.getElementById('setup-activity').value = String(appState.profile.activity);
+            renderHealthConditionButtons();
+            document.getElementById('setup-modal').classList.remove('hidden');
+        }
+
+        function selectSetupSheko(val) {
+            appState.profile.useSheko = val;
+            const yesBtn = document.getElementById('setup-sheko-yes');
+            const noBtn = document.getElementById('setup-sheko-no');
+            if (val) {
+                yesBtn.className = 'p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-sage-50 border-sage-600 text-sage-800 shadow-2xs';
+                noBtn.className = 'p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-stone-200 text-stone-700 hover:bg-stone-50';
+            } else {
+                noBtn.className = 'p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-sage-50 border-sage-600 text-sage-800 shadow-2xs';
+                yesBtn.className = 'p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-stone-200 text-stone-700 hover:bg-stone-50';
+            }
+        }
+
+        function selectSetupSex(sex) {
+            appState.profile.sex = sex;
+            const btnF = document.getElementById('setup-sex-F');
+            const btnM = document.getElementById('setup-sex-M');
+            if (sex === 'F') {
+                btnF.className = 'py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-sage-600 text-white border-sage-600 shadow-2xs';
+                btnM.className = 'py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
+            } else {
+                btnM.className = 'py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-sage-600 text-white border-sage-600 shadow-2xs';
+                btnF.className = 'py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
+            }
+        }
+
+        function toggleHealthCondition(cond) {
+            let list = Array.isArray(appState.profile.health) ? [...appState.profile.health] : ['nessuna'];
+            if (cond === 'nessuna') {
+                list = ['nessuna'];
+            } else if (cond === 'nutrizionista') {
+                list = list.filter(c => c !== 'nessuna');
+                if (list.includes('nutrizionista')) {
+                    list = list.filter(c => c !== 'nutrizionista');
+                } else {
+                    list.push('nutrizionista');
+                }
+                if (list.length === 0) list = ['nessuna'];
+            } else {
+                list = list.filter(c => c !== 'nessuna');
+                if (list.includes(cond)) {
+                    list = list.filter(c => c !== cond);
+                } else {
+                    list.push(cond);
+                }
+                if (list.length === 0) list = ['nessuna'];
+            }
+            appState.profile.health = list;
+            saveAppState();
+            renderHealthConditionButtons();
+        }
+
+        function renderHealthConditionButtons() {
+            const all = ['nessuna', 'nutrizionista', 'diabete', 'colesterolo', 'lattosio', 'glutine'];
+            const currentHealth = Array.isArray(appState.profile.health) ? appState.profile.health : ['nessuna'];
+            all.forEach(key => {
+                const btn = document.getElementById('health-btn-' + key);
+                if (!btn) return;
+                const active = currentHealth.includes(key);
+                if (active) {
+                    btn.className = 'p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-sage-50 border-sage-600 text-sage-800';
+                    btn.lastElementChild.textContent = 'Attivo ✓';
+                    btn.lastElementChild.className = 'text-xs font-extrabold text-sage-700';
+                } else {
+                    btn.className = 'p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700';
+                    btn.lastElementChild.textContent = 'Seleziona';
+                    btn.lastElementChild.className = 'text-xs text-stone-400';
+                }
+            });
+        }
+
+        function completeSetup() {
+            const age = parseInt(document.getElementById('setup-age').value) || 40;
+            const height = parseInt(document.getElementById('setup-height').value) || 165;
+            const weight = parseFloat(document.getElementById('setup-weight').value) || 75;
+            const goal = parseFloat(document.getElementById('setup-goal').value) || 65;
+            const activity = parseFloat(document.getElementById('setup-activity').value) || 1.375;
+
+            // Formula scientifica Mifflin-St Jeor (F: -161, M: +5)
+            const sexOffset = appState.profile.sex === 'F' ? -161 : 5;
+            const bmr = (10 * weight) + (6.25 * height) - (5 * age) + sexOffset;
+            const tdee = Math.round(bmr * activity);
+
+            // Deficit sostenibile (~450 kcal sotto TDEE) con soglia minima di sicurezza (1100 kcal F / 1300 kcal M)
+            const minSafeKcal = appState.profile.sex === 'F' ? 1100 : 1300;
+            let targetKcal = Math.round(tdee - 450);
+            if (weight <= goal) {
+                targetKcal = tdee; // Mantenimento se già al peso obiettivo
+            } else if (targetKcal < minSafeKcal) {
+                targetKcal = minSafeKcal;
+            }
+
+            if (!appState.setupCompleted) {
+                appState.profile.startWeight = weight;
+            }
+            appState.profile.age = age;
+            appState.profile.height = height;
+            appState.profile.currentWeight = weight;
+            appState.profile.goalWeight = goal;
+            appState.profile.activity = activity;
+            appState.profile.tdee = tdee;
+            appState.profile.targetKcal = targetKcal;
+            appState.setupCompleted = true;
+
+            if (appState.weightHistory.length === 0) {
+                appState.weightHistory.push({
+                    date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                    weight: weight
+                });
+            }
+
+            // Se l'utente ha selezionato intolleranza al lattosio e usa Sheko, imposta in automatico il latte senza lattosio
+            if (appState.profile.health.includes('lattosio') && appState.shekoSelection.baseId === 'ps') {
+                appState.shekoSelection.baseId = 'sl';
+                appState.shekoSelection.customKcal100 = 47;
+            }
+
+            saveAppState();
+            document.getElementById('setup-modal').classList.add('hidden');
+            refreshAllUI();
+            showToast(`Piano impostato: ${targetKcal} kcal/giorno!`, '🌿');
+        }
+
+        // ---------------------------------------------------------
+        // 8. NAVIGAZIONE TRA LE 5 SCHEDE
+        // ---------------------------------------------------------
+        function switchTab(tabName) {
+            const tabs = ['oggi', 'cibi', 'menu', 'bilancia', 'ia'];
+            tabs.forEach(t => {
+                const section = document.getElementById('tab-' + t);
+                const navBtn = document.getElementById('nav-' + t);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    navBtn.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-sage-700 bg-sage-50 font-extrabold';
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.className = 'flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition text-stone-500 hover:bg-stone-50 font-semibold';
+                }
+            });
+
+            if (tabName === 'ia') {
+                updateAIPreview();
+            } else if (tabName === 'cibi') {
+                renderFoodList();
+            } else if (tabName === 'menu') {
+                renderMenuTab();
+            } else if (tabName === 'bilancia') {
+                renderWeightTab();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------------------------------------------------------
+        // 9. CALCOLATORE SHEKO & LATTE (9 COMBINAZIONI ESATTE)
+        // ---------------------------------------------------------
+        function initShekoSelect() {
+            const select = document.getElementById('sheko-base-select');
+            select.innerHTML = SHEKO_BASES.map(b =>
+                `<option value="${b.id}">${b.name} (${b.qty} ${b.unit} + ${b.powder}g polvere)</option>`
+            ).join('');
+            select.value = appState.shekoSelection.baseId || 'ps';
+            document.getElementById('sheko-custom-base-kcal').value = appState.shekoSelection.customKcal100;
+            recalcShekoTotals();
+        }
+
+        function onShekoBaseChange() {
+            const baseId = document.getElementById('sheko-base-select').value;
+            const baseObj = SHEKO_BASES.find(b => b.id === baseId) || SHEKO_BASES[0];
+            appState.shekoSelection.baseId = baseObj.id;
+            appState.shekoSelection.customKcal100 = baseObj.defaultKcal100;
+            document.getElementById('sheko-custom-base-kcal').value = baseObj.defaultKcal100;
+            saveAppState();
+            recalcShekoTotals();
+        }
+
+        function getCalculatedShekoData() {
+            const baseId = document.getElementById('sheko-base-select').value || appState.shekoSelection.baseId;
+            const baseObj = SHEKO_BASES.find(b => b.id === baseId) || SHEKO_BASES[0];
+            const customKcal100 = parseFloat(document.getElementById('sheko-custom-base-kcal').value);
+            const baseKcal100 = isNaN(customKcal100) ? baseObj.defaultKcal100 : customKcal100;
+
+            appState.shekoSelection.customKcal100 = baseKcal100;
+
+            const baseKcal = (baseObj.qty / 100) * baseKcal100;
+            const powderKcal = (baseObj.powder / 100) * SHEKO_POWDER_100G.kcal;
+            const totalKcal = Math.round(baseKcal + powderKcal);
+
+            const totalP = Math.round(((baseObj.qty / 100) * baseObj.p100 + (baseObj.powder / 100) * SHEKO_POWDER_100G.p) * 10) / 10;
+            const totalC = Math.round(((baseObj.qty / 100) * baseObj.c100 + (baseObj.powder / 100) * SHEKO_POWDER_100G.c) * 10) / 10;
+            const totalF = Math.round(((baseObj.qty / 100) * baseObj.f100 + (baseObj.powder / 100) * SHEKO_POWDER_100G.f) * 10) / 10;
+
+            return { baseObj, baseKcal100, totalKcal, totalP, totalC, totalF };
+        }
+
+        function recalcShekoTotals() {
+            const data = getCalculatedShekoData();
+            document.getElementById('sheko-liquid-qty').textContent = `${data.baseObj.qty} ${data.baseObj.unit}`;
+            document.getElementById('sheko-powder-qty').textContent = `${data.baseObj.powder} g`;
+            document.getElementById('sheko-total-kcal').textContent = data.totalKcal;
+            document.getElementById('sheko-total-macros').textContent = `Prot: ${data.totalP}g • Carb: ${data.totalC}g • Gras: ${data.totalF}g`;
+
+            const hintEl = document.getElementById('sheko-standard-hint');
+            if (hintEl) {
+                hintEl.innerHTML = `Valore standard: <strong>${data.baseObj.defaultKcal100} kcal</strong> per 100 ${data.baseObj.unit}. <strong>Se la confezione del tuo latte riporta un valore diverso dai ${data.baseObj.defaultKcal100} standard, modificalo manualmente nella casella qui a fianco.</strong>`;
+            }
+
+            saveAppState();
+        }
+
+        function addShekoToMeal(mealKey) {
+            const data = getCalculatedShekoData();
+            appState.today.meals[mealKey].push({
+                id: 'sh_' + Date.now(),
+                name: `Frullato Sheko (${data.baseObj.name} ${data.baseObj.qty}${data.baseObj.unit} + ${data.baseObj.powder}g)`,
+                kcal: data.totalKcal,
+                p: data.totalP,
+                c: data.totalC,
+                f: data.totalF
+            });
+            saveAppState();
+            renderTodayTab();
+            showToast(`Frullato Sheko aggiunto a ${mealKey} (${data.totalKcal} kcal)!`, '🥤');
+        }
+
+        // ---------------------------------------------------------
+        // 10. RENDERING COMPLETO DELLA SCHEDA "OGGI"
+        // ---------------------------------------------------------
+        function renderTodayTab() {
+            document.getElementById('header-date').textContent = appState.today.dateStr;
+
+            // Badge percorso e salute
+            const badgeMode = document.getElementById('badge-mode');
+            const shekoCard = document.getElementById('sheko-calculator-card');
+            const shekoShortcut = document.getElementById('sheko-shortcut-cibi');
+            if (appState.profile.useSheko) {
+                badgeMode.textContent = '🥤 Percorso Sheko';
+                shekoCard.classList.remove('hidden');
+                if (shekoShortcut) shekoShortcut.classList.remove('hidden');
+            } else {
+                badgeMode.textContent = '🥗 Alimentazione Libera';
+                shekoCard.classList.add('hidden');
+                if (shekoShortcut) shekoShortcut.classList.add('hidden');
+            }
+
+            const healthNames = {
+                nessuna: 'Bilanciato',
+                nutrizionista: 'Piano Nutrizionista',
+                diabete: 'Glicemia / Diabete',
+                colesterolo: 'Colesterolo',
+                lattosio: 'Senza Lattosio',
+                glutine: 'Senza Glutine'
+            };
+            const activeHealth = (appState.profile.health || ['nessuna']).map(k => healthNames[k] || k).join(' + ');
+            document.getElementById('badge-health').textContent = activeHealth;
+
+            // Calcolo totali giornata
+            let eatenKcal = 0, totalP = 0, totalC = 0, totalF = 0;
+            Object.values(appState.today.meals).forEach(list => {
+                list.forEach(item => {
+                    eatenKcal += item.kcal || 0;
+                    totalP += item.p || 0;
+                    totalC += item.c || 0;
+                    totalF += item.f || 0;
+                });
+            });
+
+            const target = appState.profile.targetKcal;
+            const left = target - eatenKcal;
+
+            document.getElementById('kcal-target-display').textContent = target;
+            document.getElementById('kcal-eaten-display').textContent = Math.round(eatenKcal);
+            const leftBox = document.getElementById('kcal-left-box');
+            const leftLabel = document.getElementById('kcal-left-label');
+            const leftDisp = document.getElementById('kcal-left-display');
+            const statusText = document.getElementById('kcal-status-text');
+
+            if (left >= 0) {
+                leftBox.className = 'bg-stone-50 rounded-2xl p-2.5 border border-stone-100 transition-colors';
+                leftLabel.textContent = 'Rimaste';
+                leftDisp.textContent = Math.round(left);
+                leftDisp.className = 'text-lg font-extrabold text-stone-800 mt-0.5';
+                statusText.textContent = eatenKcal === 0
+                    ? 'Aggiungi i tuoi pasti qui sotto oppure cercali nella scheda Cibi 100g.'
+                    : `Ottimo equilibrio! Hai ancora ${Math.round(left)} kcal disponibili per oggi.`;
+            } else {
+                leftBox.className = 'bg-coral-50 rounded-2xl p-2.5 border border-coral-200 transition-colors';
+                leftLabel.textContent = 'Oltre';
+                leftDisp.textContent = `+${Math.abs(Math.round(left))}`;
+                leftDisp.className = 'text-lg font-extrabold text-coral-600 mt-0.5';
+                statusText.textContent = 'Leggermente oltre il target: nessun problema, bevi acqua e riprendi serenamente al prossimo pasto.';
+            }
+
+            const pct = Math.min(100, Math.round((eatenKcal / target) * 100));
+            const bar = document.getElementById('kcal-progress-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = left < 0 ? 'h-full rounded-full bg-coral-500 transition-all duration-500' : 'h-full rounded-full bg-sage-500 transition-all duration-500';
+
+            // Macronutrienti
+            document.getElementById('macro-p-display').textContent = `${Math.round(totalP)}g`;
+            document.getElementById('macro-c-display').textContent = `${Math.round(totalC)}g`;
+            document.getElementById('macro-f-display').textContent = `${Math.round(totalF)}g`;
+            document.getElementById('bar-p').style.width = `${Math.min(100, Math.round((totalP / 100) * 100))}%`;
+            document.getElementById('bar-c').style.width = `${Math.min(100, Math.round((totalC / 160) * 100))}%`;
+            document.getElementById('bar-f').style.width = `${Math.min(100, Math.round((totalF / 50) * 100))}%`;
+
+            // Lista Pasti
+            const mealDefs = [
+                { key: 'colazione', label: '🌅 Colazione' },
+                { key: 'pranzo', label: '☀️ Pranzo' },
+                { key: 'spuntino', label: '🍏 Spuntino' },
+                { key: 'cena', label: '🌙 Cena' }
+            ];
+            const mealsContainer = document.getElementById('meals-container');
+            mealsContainer.innerHTML = mealDefs.map(m => {
+                const items = appState.today.meals[m.key] || [];
+                const mealKcal = items.reduce((sum, x) => sum + (x.kcal || 0), 0);
+                const itemsHtml = items.length === 0
+                    ? `<p class="text-[11px] text-stone-400 italic">Nessun alimento aggiunto</p>`
+                    : items.map((item, idx) => `
+                        <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200/70 text-xs">
+                            <span class="text-stone-700 font-medium truncate">${item.name}</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-extrabold text-sage-700">${item.kcal} kcal</span>
+                                <button type="button" onclick="removeMealItem('${m.key}', ${idx})" class="text-stone-400 hover:text-rose-500 font-bold px-1" title="Elimina">✕</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                return `
+                <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-stone-800">${m.label}</span>
+                        <span class="text-xs font-extrabold text-sage-700">${mealKcal} kcal</span>
+                    </div>
+                    <div class="space-y-1.5">${itemsHtml}</div>
+                    <div class="flex gap-1.5 pt-1">
+                        <input type="text" id="quick-name-${m.key}" placeholder="Aggiungi veloce (es. Caffè, Mela...)" class="flex-1 min-w-0 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs">
+                        <input type="number" id="quick-kcal-${m.key}" placeholder="Kcal" class="w-16 rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-bold text-center">
+                        <button type="button" onclick="addQuickMealItem('${m.key}')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Idratazione
+            const glasses = appState.today.waterGlasses || 0;
+            const liters = (glasses * 0.25).toFixed(2).replace('.', ',');
+            document.getElementById('water-liters').textContent = `${liters} / 2,00 L`;
+            const grid = document.getElementById('water-glasses-grid');
+            grid.innerHTML = Array.from({ length: 8 }, (_, i) => {
+                const filled = i < glasses;
+                return `<button type="button" onclick="setWaterGlasses(${i + 1})" class="h-9 rounded-xl border flex items-center justify-center text-sm transition ${filled ? 'bg-sky-500 border-sky-600 text-white shadow-2xs' : 'bg-sky-50/50 border-sky-200 text-sky-300'}">💧</button>`;
+            }).join('');
+
+            // Movimento & Frasi
+            const tip = MOVEMENT_TIPS[(appState.coach.moveTipIndex || 0) % MOVEMENT_TIPS.length];
+            document.getElementById('movement-tip-box').innerHTML = tip;
+
+            const moveChips = document.getElementById('movement-chips');
+            moveChips.innerHTML = MOVEMENT_ITEMS.map(label => {
+                const active = (appState.today.movements || []).includes(label);
+                return `<button type="button" onclick="toggleMovementItem('${label.replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl border text-left text-xs font-bold transition ${active ? 'bg-sage-600 text-white border-sage-600' : 'bg-stone-50 text-stone-700 border-stone-200'}">${active ? '✓ ' : '+ '}${label}</button>`;
+            }).join('');
+
+            // Fame, Voglie, Stanchezza, Note
+            const hVal = appState.today.hunger ?? 5;
+            document.getElementById('hunger-slider').value = hVal;
+            const hDesc = hVal <= 3 ? 'Poca fame' : (hVal <= 6 ? 'Equilibrata' : 'Fame intensa');
+            document.getElementById('hunger-value-label').textContent = `${hVal} / 10 (${hDesc})`;
+
+            updateToggleBtnStyle('btn-sweet', appState.today.sweetCraving);
+            updateToggleBtnStyle('btn-tired', appState.today.tiredness);
+            document.getElementById('daily-notes').value = appState.today.notes || '';
+        }
+
+        function addQuickMealItem(mealKey) {
+            const nameEl = document.getElementById('quick-name-' + mealKey);
+            const kcalEl = document.getElementById('quick-kcal-' + mealKey);
+            const name = nameEl.value.trim();
+            const kcal = parseInt(kcalEl.value);
+            if (!name || isNaN(kcal) || kcal < 0) {
+                showToast('Scrivi il nome del cibo e le calorie!', '⚠️');
+                return;
+            }
+            appState.today.meals[mealKey].push({
+                id: 'q_' + Date.now(),
+                name: name,
+                kcal: kcal,
+                p: 0,
+                c: 0,
+                f: 0
+            });
+            nameEl.value = '';
+            kcalEl.value = '';
+            saveAppState();
+            renderTodayTab();
+            showToast(`Aggiunto a ${mealKey}!`, '✅');
+        }
+
+        function removeMealItem(mealKey, index) {
+            appState.today.meals[mealKey].splice(index, 1);
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function resetTodayMeals() {
+            appState.today.meals = { colazione: [], pranzo: [], spuntino: [], cena: [] };
+            saveAppState();
+            renderTodayTab();
+            showToast('Pasti di oggi svuotati', '🗑️');
+        }
+
+        function changeWater(delta) {
+            appState.today.waterGlasses = Math.max(0, Math.min(16, (appState.today.waterGlasses || 0) + delta));
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function setWaterGlasses(count) {
+            appState.today.waterGlasses = count;
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function nextMovementTip() {
+            appState.coach.moveTipIndex = ((appState.coach.moveTipIndex || 0) + 1) % MOVEMENT_TIPS.length;
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function toggleMovementItem(label) {
+            const list = appState.today.movements || [];
+            if (list.includes(label)) {
+                appState.today.movements = list.filter(x => x !== label);
+            } else {
+                appState.today.movements = [...list, label];
+            }
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function updateWellness() {
+            appState.today.hunger = parseInt(document.getElementById('hunger-slider').value) || 5;
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function setToggle(field, value) {
+            appState.today[field] = value;
+            saveAppState();
+            renderTodayTab();
+        }
+
+        function updateToggleBtnStyle(prefix, val) {
+            const noBtn = document.getElementById(prefix + '-no');
+            const siBtn = document.getElementById(prefix + '-si');
+            if (!noBtn || !siBtn) return;
+            if (val) {
+                siBtn.className = 'py-1.5 rounded-xl text-xs font-extrabold border transition bg-coral-500 text-white border-coral-500';
+                noBtn.className = 'py-1.5 rounded-xl text-xs font-bold border transition bg-white text-stone-600 border-stone-200';
+            } else {
+                noBtn.className = 'py-1.5 rounded-xl text-xs font-extrabold border transition bg-sage-600 text-white border-sage-600';
+                siBtn.className = 'py-1.5 rounded-xl text-xs font-bold border transition bg-white text-stone-600 border-stone-200';
+            }
+        }
+
+        function toggleSweetEmergency() {
+            document.getElementById('sweet-emergency-box').classList.toggle('hidden');
+        }
+
+        function saveNotes() {
+            appState.today.notes = document.getElementById('daily-notes').value;
+            saveAppState();
+        }
+
+        // ---------------------------------------------------------
+        // 12. ARCHIVIO CIBI OFFLINE PER 100g + SEMAFORO SALUTE
+        // ---------------------------------------------------------
+        function getAllFoods() {
+            return [...appState.customFoods, ...DEFAULT_FOOD_DB];
+        }
+
+        function evaluateFoodHealthLight(food) {
+            const h = appState.profile.health || ['nessuna'];
+            const tags = food.tags || [];
+            let warnings = [];
+
+            if (h.includes('diabete') && tags.includes('sugar')) {
+                warnings.push('Ricco di zuccheri / alto indice glicemico: preferire porzioni ridotte o abbinare a verdure/fibre.');
+            }
+            if (h.includes('colesterolo') && tags.includes('satFat')) {
+                warnings.push('Ricco di grassi saturi: consumare solo occasionalmente per il colesterolo.');
+            }
+            if (h.includes('lattosio') && tags.includes('lactose')) {
+                warnings.push('Contiene lattosio: scegliere la versione senza lattosio.');
+            }
+            if (h.includes('glutine') && tags.includes('gluten')) {
+                warnings.push('Contiene glutine: sostituire con variante certificata senza glutine.');
+            }
+
+            if (warnings.length > 0) {
+                return { color: 'bg-rose-500', label: 'Attenzione per il tuo profilo', note: warnings.join(' ') };
+            }
+            if (food.kcal > 380 && food.cat !== 'Condimenti & Semi') {
+                return { color: 'bg-amber-400', label: 'Porzione moderata (calorico)', note: 'Alimento energetico: ottimo se pesato con attenzione nel tuo range calorico.' };
+            }
+            return { color: 'bg-emerald-500', label: 'Consigliato', note: 'Alimento adatto al tuo profilo e facile da inserire nel piano giornaliero.' };
+        }
+
+        function renderFoodCategories() {
+            const foods = getAllFoods();
+            const cats = ['Tutti', ...new Set(foods.map(f => f.cat))];
+            const catIcons = {
+                'Tutti': '📋',
+                'I Miei Cibi': '⭐',
+                'Verdure & Ortaggi': '🥦',
+                'Cereali, Pasta & Legumi': '🍝',
+                'Carni & Affettati': '🍗',
+                'Pesce & Mare': '🐟',
+                'Formaggi, Latticini & Uova': '🧀',
+                'Frutta Fresca & Secca': '🍎',
+                'Condimenti & Dolci': '🫒'
+            };
+            const bar = document.getElementById('food-categories-bar');
+            bar.innerHTML = cats.map(c => {
+                const active = c === activeFoodCategory;
+                const icon = catIcons[c] || '🍽️';
+                const count = c === 'Tutti' ? foods.length : foods.filter(f => f.cat === c).length;
+                return `<button type="button" onclick="setFoodCategory('${c.replace(/'/g, "\\'")}')" class="w-full p-2.5 rounded-2xl text-left text-xs font-bold border transition flex items-center justify-between gap-1.5 leading-snug ${active ? 'bg-sage-600 text-white border-sage-600 shadow-2xs' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-sm shrink-0">${icon}</span>
+                        <span class="break-words">${c}</span>
+                    </span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${active ? 'bg-sage-700 text-sage-100' : 'bg-white text-stone-500 border border-stone-200'}">${count}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function setFoodCategory(cat) {
+            activeFoodCategory = cat;
+            renderFoodCategories();
+            renderFoodList();
+        }
+
+        function renderFoodList() {
+            renderFoodCategories();
+            const query = (document.getElementById('food-search-input').value || '').toLowerCase().trim();
+            const foods = getAllFoods().filter(f => {
+                const matchCat = activeFoodCategory === 'Tutti' || f.cat === activeFoodCategory;
+                const matchText = !query || f.name.toLowerCase().includes(query) || f.cat.toLowerCase().includes(query);
+                return matchCat && matchText;
+            });
+
+            const container = document.getElementById('food-list-container');
+            if (foods.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-stone-500 border border-stone-200">Nessun alimento trovato. Puoi aggiungerlo tu usando il tasto <strong>+ Nuovo Cibo</strong> in alto!</div>`;
+                return;
+            }
+
+            container.innerHTML = foods.map(f => {
+                const light = evaluateFoodHealthLight(f);
+                return `
+                <div onclick="openFoodGramModal('${f.id}')" class="bg-white rounded-2xl p-3.5 border border-stone-200/80 hover:border-sage-400 shadow-2xs active:scale-99 transition cursor-pointer flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${light.color} shrink-0" title="${light.label}"></span>
+                            <h3 class="text-sm font-bold text-stone-800 truncate">${f.name}</h3>
+                        </div>
+                        <p class="text-[11px] text-stone-500 mt-0.5">
+                            Per 100g: <strong>${f.kcal} kcal</strong> • P: ${f.p}g • C: ${f.c}g • G: ${f.f}g
+                        </p>
+                    </div>
+                    <span class="shrink-0 py-1.5 px-3 rounded-xl bg-sage-50 text-sage-700 font-extrabold text-xs border border-sage-200">
+                        + Usa
+                    </span>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleCustomFoodForm() {
+            document.getElementById('custom-food-form').classList.toggle('hidden');
+        }
+
+        function saveCustomFood() {
+            const name = document.getElementById('cf-name').value.trim();
+            const kcal = parseFloat(document.getElementById('cf-kcal').value);
+            const p = parseFloat(document.getElementById('cf-p').value) || 0;
+            const c = parseFloat(document.getElementById('cf-c').value) || 0;
+            const f = parseFloat(document.getElementById('cf-f').value) || 0;
+
+            if (!name || isNaN(kcal) || kcal < 0) {
+                showToast('Inserisci almeno il nome e le calorie per 100g!', '⚠️');
+                return;
+            }
+
+            appState.customFoods.unshift({
+                id: 'cf_' + Date.now(),
+                name: name,
+                cat: 'I Miei Cibi',
+                kcal: Math.round(kcal),
+                p: p,
+                c: c,
+                f: f,
+                tags: []
+            });
+            saveAppState();
+            document.getElementById('cf-name').value = '';
+            document.getElementById('cf-kcal').value = '';
+            document.getElementById('cf-p').value = '';
+            document.getElementById('cf-c').value = '';
+            document.getElementById('cf-f').value = '';
+            toggleCustomFoodForm();
+            activeFoodCategory = 'Tutti';
+            renderFoodList();
+            showToast('Alimento salvato nel tuo archivio offline!', '🍎');
+        }
+
+        // Modale Calcolo Grammi
+        function openFoodGramModal(foodId) {
+            const food = getAllFoods().find(f => f.id === foodId);
+            if (!food) return;
+            selectedModalFood = food;
+
+            const light = evaluateFoodHealthLight(food);
+            document.getElementById('modal-food-cat').textContent = food.cat;
+            document.getElementById('modal-food-name').textContent = food.name;
+            document.getElementById('modal-food-100g').textContent = `Per 100g: ${food.kcal} kcal (Prot ${food.p}g, Carb ${food.c}g, Gras ${food.f}g)`;
+            document.getElementById('modal-food-health-note').innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full ${light.color} mr-1.5"></span><strong>${light.label}:</strong> ${light.note}`;
+
+            document.getElementById('modal-grams-input').value = 100;
+            updateModalGramsPreview();
+            document.getElementById('food-gram-modal').classList.remove('hidden');
+        }
+
+        function closeFoodGramModal() {
+            document.getElementById('food-gram-modal').classList.add('hidden');
+            selectedModalFood = null;
+        }
+
+        function setModalGrams(g) {
+            document.getElementById('modal-grams-input').value = g;
+            updateModalGramsPreview();
+        }
+
+        function updateModalGramsPreview() {
+            if (!selectedModalFood) return;
+            const g = parseFloat(document.getElementById('modal-grams-input').value) || 0;
+            const factor = g / 100;
+            const kcal = Math.round(selectedModalFood.kcal * factor);
+            const p = Math.round(selectedModalFood.p * factor * 10) / 10;
+            const c = Math.round(selectedModalFood.c * factor * 10) / 10;
+            const f = Math.round(selectedModalFood.f * factor * 10) / 10;
+
+            document.getElementById('modal-calc-kcal').textContent = kcal;
+            document.getElementById('modal-calc-macros').textContent = `Prot: ${p}g • Carb: ${c}g • Gras: ${f}g`;
+        }
+
+        function confirmAddFoodFromModal(mealKey) {
+            if (!selectedModalFood) return;
+            const g = parseFloat(document.getElementById('modal-grams-input').value) || 0;
+            if (g <= 0) {
+                showToast('Inserisci una quantità in grammi valida', '⚠️');
+                return;
+            }
+            const factor = g / 100;
+            const kcal = Math.round(selectedModalFood.kcal * factor);
+            const p = Math.round(selectedModalFood.p * factor * 10) / 10;
+            const c = Math.round(selectedModalFood.c * factor * 10) / 10;
+            const f = Math.round(selectedModalFood.f * factor * 10) / 10;
+
+            appState.today.meals[mealKey].push({
+                id: 'm_' + Date.now(),
+                name: `${selectedModalFood.name} (${g}g)`,
+                kcal: kcal,
+                p: p,
+                c: c,
+                f: f
+            });
+
+            saveAppState();
+            closeFoodGramModal();
+            renderTodayTab();
+            switchTab('oggi');
+            showToast(`Aggiunti ${g}g a ${mealKey} (${kcal} kcal)`, '✅');
+        }
+
+        // ---------------------------------------------------------
+        // 13. SCHEDA 3: MENU MIRATI & LISTA DELLA SPESA
+        // ---------------------------------------------------------
+        function renderMenuTab() {
+            const h = appState.profile.health || ['nessuna'];
+            const useSheko = appState.profile.useSheko;
+            const target = appState.profile.targetKcal;
+
+            document.getElementById('menu-profile-tag').textContent = `Target ${target} kcal • ${useSheko ? 'Con Sheko' : 'Alimentazione Classica'}`;
+            document.getElementById('menu-advice-intro').textContent =
+                `Esempio di giornata tipo calibrata intorno alle ${target} kcal e adattata alle tue preferenze. Ricorda che l'app è un supporto pratico e non sostituisce il parere del medico o nutrizionista.`;
+
+            // Regole in base al profilo salute
+            let rulesHtml = [];
+            if (h.includes('nutrizionista')) {
+                rulesHtml.push('🥗 <strong>Piano del Nutrizionista / Dietologo:</strong> Hai tutte le categorie alimentari tradizionali attive (pasta, pane, cereali, proteine, verdure, frutta e condimenti) così puoi pesare al grammo le porzioni indicate nella tua scheda personale.');
+            }
+            if (h.includes('diabete')) {
+                rulesHtml.push('🩸 <strong>Per Glicemia / Diabete:</strong> Abbina sempre i carboidrati (preferibilmente integrali o legumi) a una fonte di proteine e verdure fibrose per rallentare l\'assorbimento degli zuccheri. Evita succhi, dolci e farine bianche da sole.');
+            }
+            if (h.includes('colesterolo')) {
+                rulesHtml.push('❤️ <strong>Per Colesterolo alto:</strong> Privilegia pesce azzurro (salmone, sgombro), legumi, olio EVO a crudo e frutta secca (3-4 noci). Limita formaggi stagionati, burro e insaccati.');
+            }
+            if (h.includes('lattosio')) {
+                rulesHtml.push('🥛 <strong>Senza Lattosio:</strong> Usa latte senza lattosio o bevande vegetali senza zuccheri aggiunti (soia, mandorla) per i tuoi frullati e spuntini.');
+            }
+            if (h.includes('glutine')) {
+                rulesHtml.push('🌾 <strong>Senza Glutine:</strong> Scegli riso basmati/integrale, quinoa, patate, legumi e pasta certificata gluten-free.');
+            }
+            if (rulesHtml.length === 0) {
+                rulesHtml.push('✅ <strong>Equilibrio Mediterraneo:</strong> Componi sempre il piatto con metà verdure, un quarto proteine magre (pollo, pesce, uova, legumi) e un quarto carboidrati complessi, condendo con 1-2 cucchiaini di olio EVO.');
+            }
+            document.getElementById('health-rules-box').innerHTML = rulesHtml.join('<br>');
+
+            // Costruzione Menu Giornaliero Adattato
+            const isGlutenFree = h.includes('glutine');
+            const isLactoseFree = h.includes('lattosio');
+            const isDiabetic = h.includes('diabete');
+            const isChol = h.includes('colesterolo');
+
+            const colazioneMenu = useSheko
+                ? (isLactoseFree
+                    ? '1 Frullato Sheko preparato con 275 ml di latte senza lattosio (o latte di soia 275ml + 27g polvere) ≈ 203-216 kcal'
+                    : '1 Frullato Sheko preparato con 275 ml di latte parzialmente scremato + 18g polvere (203 kcal) + 1 caffè senza zucchero')
+                : (isDiabetic
+                    ? '150g Yogurt greco 0% (o senza lattosio) + 30g fiocchi d\'avena + 3 noci (≈ 260 kcal)'
+                    : '200ml latte (o bevanda vegetale) + 4 fette biscottate integrali con velo di marmellata senza zuccheri (≈ 265 kcal)');
+
+            const spuntinoMenu = isDiabetic
+                ? '1 mela piccola con buccia oppure 10 mandorle (≈ 85 kcal)'
+                : '1 frutto fresco di stagione (150g) oppure 1 yogurt magro/skyr (≈ 90 kcal)';
+
+            const primoCarb = isGlutenFree
+                ? '70g Riso Basmati o Quinoa'
+                : (isDiabetic ? '65g Pasta integrale o Farro' : '75g Pasta integrale o Riso');
+
+            const pranzoMenu = `${primoCarb} con zucchine e pomodorini + ${isChol ? '120g filetti di merluzzo o tonno al naturale' : '110g petto di pollo alla piastra'} + 1 cucchiaino olio EVO (≈ 460 kcal)`;
+
+            const cenaMenu = useSheko
+                ? `1 Frullato Sheko (≈ 205 kcal) + un abbondante piatto di verdure grigliate o finocchi crudi conditi con 1 cucchiaino di olio EVO e limone (≈ 310 kcal)`
+                : `${isChol ? '150g Salmone o Orata al forno' : '2 Uova strapazzate / 150g Tacchino o Ricotta magra'} + insalata mista abbondante + ${isGlutenFree ? '40g pane senza glutine' : '40g pane integrale o di segale'} + 1 cucchiaino olio EVO (≈ 440 kcal)`;
+
+            const cards = [
+                { title: '🌅 Colazione', text: colazioneMenu },
+                { title: '🍏 Spuntino Mattina / Pomeriggio', text: spuntinoMenu },
+                { title: '☀️ Pranzo Bilanciato', text: pranzoMenu },
+                { title: '🌙 Cena Leggera & Saziante', text: cenaMenu }
+            ];
+
+            document.getElementById('suggested-menu-cards').innerHTML = cards.map(c => `
+                <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70">
+                    <div class="text-xs font-extrabold text-sage-800 mb-1">${c.title}</div>
+                    <p class="text-xs text-stone-700 leading-relaxed">${c.text}</p>
+                </div>
+            `).join('');
+
+            // Lista della spesa consigliata
+            const shoppingItems = [
+                '🥦 Zucchine, finocchi, insalata, broccoli',
+                '🍗 Petto di pollo, fesa di tacchino, merluzzo',
+                isChol ? '🐟 Salmone fresco e sgombro (Omega 3)' : '🥚 Uova fresche e bresaola magra',
+                isLactoseFree ? '🥛 Latte senza lattosio o bevanda di soia/mandorla' : '🥣 Yogurt greco 0% / Skyr / Kefir',
+                isGlutenFree ? '🍚 Riso Basmati, quinoa e pasta senza glutine' : '🍝 Pasta integrale, farro e pane di segale',
+                '🫒 Olio Extra Vergine d\'Oliva e mandorle/noci',
+                '🍎 Mele, frutti di bosco, agrumi',
+                useSheko ? '🥤 Barattolo polvere Sheko del gusto preferito' : '🫘 Ceci e lenticchie già lessati in vetro'
+            ];
+
+            document.getElementById('shopping-list-container').innerHTML = shoppingItems.map(item => `
+                <div class="bg-stone-50 px-3 py-2 rounded-xl border border-stone-200/60 text-stone-700 font-medium">
+                    ${item}
+                </div>
+            `).join('');
+        }
+
+        // ---------------------------------------------------------
+        // 14. SCHEDA 4: PESO, STALLI E CENTIMETRI
+        // ---------------------------------------------------------
+        function renderWeightTab() {
+            const start = appState.profile.startWeight;
+            const curr = appState.profile.currentWeight;
+            const goal = appState.profile.goalWeight;
+
+            document.getElementById('weight-start-display').textContent = `${start} kg`;
+            document.getElementById('weight-current-display').textContent = `${curr} kg`;
+            document.getElementById('weight-goal-display').textContent = `${goal} kg`;
+
+            const lost = Math.round((start - curr) * 10) / 10;
+            const remaining = Math.round((curr - goal) * 10) / 10;
+            const banner = document.getElementById('weight-diff-banner');
+
+            if (lost > 0) {
+                banner.textContent = `🎉 Hai già perso ${lost} kg! ${remaining > 0 ? `Mancano ${remaining} kg al tuo obiettivo.` : 'Hai raggiunto il tuo obiettivo!'}`;
+            } else if (lost === 0) {
+                banner.textContent = `🌱 Sei all'inizio del percorso! Mancano ${Math.max(0, remaining)} kg al tuo traguardo.`;
+            } else {
+                banner.textContent = `💪 Ogni percorso ha alti e bassi: riparti con calma, hai tutto per farcela!`;
+            }
+
+            // Storico pesate
+            const histList = document.getElementById('weight-history-list');
+            histList.innerHTML = appState.weightHistory.slice().reverse().slice(0, 6).map(entry => `
+                <div class="flex items-center justify-between text-xs bg-stone-50 px-3 py-2 rounded-xl border border-stone-100">
+                    <span class="text-stone-500 font-medium">📅 ${entry.date}</span>
+                    <span class="font-extrabold text-stone-800">${entry.weight} kg</span>
+                </div>
+            `).join('');
+
+            // Coach Anti-Stallo
+            renderCoachBox();
+
+            // Storico Misure cm
+            const mList = document.getElementById('measurements-history-list');
+            if (appState.measurementsHistory.length === 0) {
+                mList.innerHTML = `<p class="text-[11px] text-stone-400 italic text-center">Nessuna misura in cm ancora salvata.</p>`;
+            } else {
+                mList.innerHTML = appState.measurementsHistory.slice().reverse().slice(0, 4).map(m => `
+                    <div class="bg-stone-50 px-3 py-2 rounded-xl border border-stone-100 text-xs flex flex-wrap justify-between gap-2">
+                        <span class="text-stone-500 font-medium">📅 ${m.date}</span>
+                        <span class="font-bold text-stone-800">Vita: ${m.vita}cm • Pancia: ${m.pancia}cm • Fianchi: ${m.fianchi}cm</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function logNewWeight() {
+            const val = parseFloat(document.getElementById('new-weight-input').value);
+            if (isNaN(val) || val < 30 || val > 300) {
+                showToast('Inserisci un peso valido in kg!', '⚠️');
+                return;
+            }
+            const prevWeight = appState.profile.currentWeight;
+            appState.profile.currentWeight = val;
+            appState.weightHistory.push({
+                date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                weight: val
+            });
+
+            // Attiva automaticamente il messaggio stallo se il peso non è sceso
+            if (val >= prevWeight) {
+                appState.coach.mood = 'stallo';
+                appState.coach.quoteIndex = 0;
+            } else {
+                appState.coach.mood = 'ok';
+            }
+
+            saveAppState();
+            document.getElementById('new-weight-input').value = '';
+            renderWeightTab();
+            showToast(`Peso aggiornato a ${val} kg!`, '⚖️');
+        }
+
+        function setScaleMood(mood) {
+            appState.coach.mood = mood;
+            appState.coach.quoteIndex = 0;
+            saveAppState();
+            renderCoachBox();
+        }
+
+        function nextMotivationQuote() {
+            const list = COACH_MESSAGES[appState.coach.mood] || COACH_MESSAGES.ok;
+            appState.coach.quoteIndex = (appState.coach.quoteIndex + 1) % list.length;
+            saveAppState();
+            renderCoachBox();
+        }
+
+        function renderCoachBox() {
+            const mood = appState.coach.mood || 'ok';
+            const moods = ['ok', 'stallo', 'sforo'];
+            moods.forEach(m => {
+                const btn = document.getElementById('mood-' + m);
+                if (!btn) return;
+                if (m === mood) {
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold border transition text-center bg-sage-600 text-white border-sage-600 shadow-2xs';
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-white text-stone-700 border-stone-200 hover:bg-stone-50';
+                }
+            });
+
+            const list = COACH_MESSAGES[mood] || COACH_MESSAGES.ok;
+            const msg = list[appState.coach.quoteIndex % list.length];
+            document.getElementById('coach-message-box').innerHTML = msg;
+        }
+
+        function saveMeasurements() {
+            const vita = parseFloat(document.getElementById('cm-vita').value);
+            const pancia = parseFloat(document.getElementById('cm-pancia').value);
+            const fianchi = parseFloat(document.getElementById('cm-fianchi').value);
+
+            if (isNaN(vita) && isNaN(pancia) && isNaN(fianchi)) {
+                showToast('Inserisci almeno una misura in centimetri!', '⚠️');
+                return;
+            }
+
+            appState.measurementsHistory.push({
+                date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                vita: isNaN(vita) ? '--' : vita,
+                pancia: isNaN(pancia) ? '--' : pancia,
+                fianchi: isNaN(fianchi) ? '--' : fianchi
+            });
+            saveAppState();
+            renderWeightTab();
+            showToast('Misure in centimetri salvate!', '📏');
+        }
+
+        // ---------------------------------------------------------
+        // 15. COPIA NEGLI APPUNTI (COMPATIBILE CON TUTTI I DISPOSITIVI)
+        // ---------------------------------------------------------
+        function copyTextToClipboard(text, successMessage) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage, '📋');
+            } catch (err) {
+                showToast('Seleziona e copia il testo nel riquadro qui sotto', 'ℹ️');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function buildDiaryPromptText() {
+            const p = appState.profile;
+            const t = appState.today;
+            const healthMap = {
+                nessuna: 'Nessuna problematica particolare',
+                nutrizionista: 'Piano alimentare personalizzato con Nutrizionista / Dietologo',
+                diabete: 'Diabete / Glicemia alta',
+                colesterolo: 'Colesterolo alto',
+                lattosio: 'Intolleranza al lattosio',
+                glutine: 'Celiachia / Sensibilità al glutine'
+            };
+            const healthStr = p.health.map(h => healthMap[h] || h).join(', ');
+
+            const formatMeal = (arr) => arr.length === 0
+                ? 'Nessun alimento inserito'
+                : arr.map(i => `${i.name} (${i.kcal} kcal)`).join('; ');
+
+            let totalKcal = 0;
+            Object.values(t.meals).forEach(arr => arr.forEach(i => totalKcal += i.kcal));
+
+            const shekoNote = p.useSheko
+                ? `\nPERCORSO SHEKO ATTIVO (Polvere = 412 kcal/100g. Dosi ufficiali: Latte PS/Senza lattosio 275ml+18g; Mandorla/Riso/Cocco 275ml+36g; Soia 275ml+27g; Avena 350ml+25g; Yogurt magro/Skyr/Kefir 200g+18g).`
+                : `\nPERCORSO: Alimentazione tradizionale / bilanciata (senza pasti sostitutivi).`;
+
+            return `AGISCI COME IL MIO DIARIO ALIMENTARE PERSONALE EVOLUTO (STILE EMPATICO, UMANO, NON GIUDICANTE).
+Regole fondamentali: Non consigliare mai di saltare pasti, mai scendere sotto ${p.sex === 'F' ? '1100' : '1300'} kcal, non consigliare di pesarsi tutti i giorni. Se c'è uno stallo della bilancia, rassicura spiegando l'assestamento fisiologico ('il peso si fissa') e valuta micro-aggiustamenti sostenibili.
+${shekoNote}
+
+DATI PROFILO:
+- Sesso: ${p.sex} | Età: ${p.age} anni | Altezza: ${p.height} cm
+- Peso partenza: ${p.startWeight} kg | Peso attuale: ${p.currentWeight} kg | Obiettivo: ${p.goalWeight} kg
+- Target calorico giornaliero: ${p.targetKcal} kcal (Fabbisogno stimato: ${p.tdee} kcal)
+- Esigenze salute: ${healthStr}
+
+REGISTRAZIONE DI OGGI (${t.dateStr}):
+- Colazione: ${formatMeal(t.meals.colazione)}
+- Pranzo: ${formatMeal(t.meals.pranzo)}
+- Spuntino: ${formatMeal(t.meals.spuntino)}
+- Cena: ${formatMeal(t.meals.cena)}
+- Totale Calorie Assunte Oggi: ${totalKcal} kcal su ${p.targetKcal} kcal
+- Acqua bevuta: ${(t.waterGlasses * 0.25).toFixed(2)} Litri (${t.waterGlasses} bicchieri)
+- Movimento fatto oggi: ${t.movements.length > 0 ? t.movements.join(', ') : 'Nessuno registrato'}
+- Fame percepita (0-10): ${t.hunger} | Voglia di dolce: ${t.sweetCraving ? 'Sì' : 'No'} | Stanchezza: ${t.tiredness ? 'Sì' : 'No'}
+- Note personali: ${t.notes || 'Nessuna'}
+
+Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea con il mio obiettivo e dammi un consiglio pratico e motivazionale!`;
+        }
+
+        function updateAIPreview() {
+            document.getElementById('ai-prompt-preview').value = buildDiaryPromptText();
+        }
+
+        function copyDiaryForAI() {
+            const text = buildDiaryPromptText();
+            document.getElementById('ai-prompt-preview').value = text;
+            copyTextToClipboard(text, 'Diario copiato! Ora apri Gemini, ChatGPT o Copilot e fai Incolla.');
+        }
+
+        function copyPhotoPromptForAI() {
+            const p = appState.profile;
+            const healthMap = {
+                nessuna: 'nessuna problematica particolare',
+                nutrizionista: 'piano alimentare con nutrizionista / dietologo',
+                diabete: 'diabete / controllo glicemia',
+                colesterolo: 'colesterolo alto',
+                lattosio: 'intolleranza al lattosio',
+                glutine: 'celiachia / senza glutine'
+            };
+            const healthStr = p.health.map(h => healthMap[h] || h).join(', ');
+            const photoText = `Analizza la foto del piatto che ti allego:
+1. Elenca tutti i cibi e i condimenti che vedi nel piatto.
+2. Stima i grammi approssimativi di ciascun alimento.
+3. Calcola le calorie totali approssimative e i macronutrienti (Proteine, Carboidrati, Grassi).
+4. Dimmi se questo pasto è adatto al mio percorso (Target ${p.targetKcal} kcal/giorno, profilo: ${healthStr}) e dammi un eventuale suggerimento semplice per bilanciarlo al meglio.`;
+
+            document.getElementById('ai-prompt-preview').value = photoText;
+            copyTextToClipboard(photoText, 'Domanda foto copiata! Apri la tua IA, allega la foto, incolla e invia.');
+        }
+
+        function copyBackupData() {
+            const backup = `BACKUP DIARIO ALIMENTARE & BENESSERE (${new Date().toLocaleDateString('it-IT')})
+Profilo: ${appState.profile.sex}, ${appState.profile.age} anni, ${appState.profile.height} cm | Target: ${appState.profile.targetKcal} kcal | Sheko: ${appState.profile.useSheko ? 'Sì' : 'No'}
+Peso Partenza: ${appState.profile.startWeight} kg | Peso Attuale: ${appState.profile.currentWeight} kg | Obiettivo: ${appState.profile.goalWeight} kg
+Storico Pesate: ${appState.weightHistory.map(w => `${w.date}: ${w.weight}kg`).join(' | ')}
+Storico Centimetri: ${appState.measurementsHistory.map(m => `${m.date} (V:${m.vita}, P:${m.pancia}, F:${m.fianchi})`).join(' | ')}`;
+            copyTextToClipboard(backup, 'Copia di sicurezza copiata! Incollala su WhatsApp o nelle Note.');
+        }
+
+        // ---------------------------------------------------------
+        // 16. AVVIO GLOBALE
+        // ---------------------------------------------------------
+        function refreshAllUI() {
+            initShekoSelect();
+            renderTodayTab();
+            renderFoodList();
+            renderMenuTab();
+            renderWeightTab();
+            updateAIPreview();
+        }
+
+        window.onload = function () {
+            loadAppState();
+            if (appState.setupCompleted) {
+                document.getElementById('setup-modal').classList.add('hidden');
+            } else {
+                selectSetupSheko(true);
+                selectSetupSex('F');
+                renderHealthConditionButtons();
+            }
+            refreshAllUI();
+        };
+    </script>
+</body>
+</html>
