@@ -108,7 +108,7 @@
                         <span class="text-2xl">🥤</span>
                         <div>
                             <div class="font-extrabold text-sm">SÌ, utilizzo Sheko</div>
-                            <div class="text-[11px] opacity-80">Con dosi latte/polvere</div>
+                            <div class="text-[11px] opacity-80">Con dosi bevanda selezionate</div>
                         </div>
                     </button>
                     <button type="button" id="setup-sheko-no" onclick="selectSetupSheko(false)" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 bg-white border-stone-200 text-stone-700 hover:bg-stone-50">
@@ -168,6 +168,10 @@
                         <option value="1.55">Moderata (attività fisica regolare 3-5 volte)</option>
                     </select>
                 </div>
+                <div>
+                    <label for="setup-sleep" class="text-xs font-bold text-stone-700 block mb-1">Ore di sonno medio per notte</label>
+                    <input id="setup-sleep" type="number" min="0" max="24" step="0.5" value="7" class="w-full rounded-2xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-bold text-stone-800">
+                </div>
             </div>
 
             <!-- DOMANDA 3: PROFILO SALUTE / ESIGENZE SPECIFICHE -->
@@ -203,6 +207,15 @@
                         <span>🌾 Celiachia / Sensibilità al glutine</span>
                         <span class="text-xs text-stone-400">Seleziona</span>
                     </button>
+                    <button type="button" onclick="toggleHealthCondition('altro')" id="health-btn-altro" class="p-3.5 rounded-2xl border-2 text-left text-sm font-bold transition flex items-center justify-between bg-white border-stone-200 text-stone-700">
+                        <span>➕ Altro (patologia o esigenza)</span>
+                        <span class="text-xs text-stone-400">Seleziona</span>
+                    </button>
+                </div>
+                <div id="health-other-field" class="hidden rounded-2xl border border-sage-200 bg-sage-50 p-3 space-y-1.5">
+                    <label for="health-other-input" class="block text-xs font-bold text-sage-800">Scrivi la patologia o esigenza da tenere presente</label>
+                    <input id="health-other-input" type="text" maxlength="180" oninput="saveOtherHealth(this.value)" placeholder="Es. ipotiroidismo, allergia…" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2.5 text-sm">
+                    <p class="text-[10px] text-sage-800">La descrizione sarà riportata nel tuo profilo e nel prompt per l’IA.</p>
                 </div>
             </div>
 
@@ -240,6 +253,7 @@
     <!-- CONTENITORE PRINCIPALE DELLE 5 SCHEDE                     -->
     <!-- ========================================================= -->
     <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
+        <div role="note" class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950"><strong>Anteprima provvisoria da verificare.</strong> È una prima base da rivedere insieme: controlliamo i calcoli e le funzioni prima di considerarla definitiva.</div>
 
         <!-- ********************************************************* -->
         <!-- SCHEDA 1: OGGI                                            -->
@@ -277,6 +291,12 @@
                         <div id="kcal-left-display" class="text-lg font-extrabold text-stone-800 mt-0.5">1350</div>
                         <div class="text-[11px] text-stone-400">kcal</div>
                     </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 rounded-2xl border border-sage-100 bg-sage-50/70 p-3 text-center">
+                    <div><div class="text-[10px] font-semibold text-stone-500">Metabolismo basale stimato</div><strong id="bmr-display" class="text-sm text-stone-800">— kcal</strong></div>
+                    <div><div class="text-[10px] font-semibold text-stone-500">BMI (IMC)</div><strong id="bmi-display" class="text-sm text-stone-800">—</strong></div>
+                    <div class="col-span-2 border-t border-sage-100 pt-2"><div class="text-[10px] font-semibold text-stone-500">Range giornaliero indicativo</div><strong id="kcal-range-display" class="text-sm text-sage-800">— kcal</strong><div class="text-[10px] text-stone-600">Media del range: <strong id="kcal-mean-display">— kcal</strong>. Stima dal fabbisogno totale meno 300–500 kcal; minimo indicativo 1.300 kcal (donna) / 1.500 kcal (uomo). Il basale è una stima a riposo, non il target.</div><div class="mt-2 grid grid-cols-2 gap-2"><label class="text-[10px] font-semibold text-stone-600">Minimo personalizzato<input id="custom-range-min" type="number" min="1" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs"></label><label class="text-[10px] font-semibold text-stone-600">Massimo personalizzato<input id="custom-range-max" type="number" min="1" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs"></label></div><button type="button" onclick="saveCalorieRange()" class="mt-2 w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-[11px] font-bold text-sage-800">Salva il range consigliato dal professionista</button></div>
                 </div>
 
                 <!-- Barra Avanzamento Calorie -->
@@ -326,10 +346,10 @@
                     <h2 class="text-base font-extrabold text-sage-800 flex items-center gap-2">
                         <span>🥤</span> Prepara Frullato / Pasto Sheko
                     </h2>
-                    <span class="text-[11px] font-bold bg-sage-600 text-white px-2.5 py-0.5 rounded-full">9 Dosi Esatte</span>
+                    <span class="text-[11px] font-bold bg-sage-600 text-white px-2.5 py-0.5 rounded-full">11 dosi iniziali</span>
                 </div>
                 <p class="text-xs text-stone-600 leading-relaxed">
-                    Scegli quale liquido o yogurt utilizzi: la grammatura della polvere (412 kcal/100g) si aggiorna subito in base al tipo di latte!
+                    Scegli la bevanda o lo yogurt: la pagina mostra le quantità della ricetta e permette di inserire le kcal per 100 ml/g indicate sulla confezione.
                 </p>
 
                 <!-- Menu a tendina delle 9 combinazioni esatte -->
@@ -348,7 +368,7 @@
                             <span id="sheko-liquid-qty" class="text-base font-extrabold text-sky-900">275 ml</span>
                         </div>
                         <div class="bg-sage-50 rounded-xl p-2.5 border border-sage-200">
-                            <span class="text-[11px] font-bold text-sage-800 block">Polvere Sheko</span>
+                            <span class="text-[11px] font-bold text-sage-800 block">Dose Sheko</span>
                             <span id="sheko-powder-qty" class="text-base font-extrabold text-sage-900">18 g</span>
                         </div>
                     </div>
@@ -357,7 +377,7 @@
                     <div class="space-y-1.5 bg-stone-50 px-3 py-2.5 rounded-xl border border-stone-200/80">
                         <div class="flex items-center justify-between gap-2">
                             <label for="sheko-custom-base-kcal" class="text-xs text-stone-700 font-bold">
-                                Kcal per 100 ml/g della tua base:
+                                Kcal per 100 ml o g (leggi la confezione):
                             </label>
                             <input type="number" id="sheko-custom-base-kcal" min="0" max="300" oninput="recalcShekoTotals()" class="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-sage-500">
                         </div>
@@ -366,7 +386,8 @@
                         </p>
                     </div>
 
-                    <!-- Riepilogo calorico del frullato pronto -->
+                    <div class="grid grid-cols-2 gap-2 text-xs"><label class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-3 font-semibold"><input id="sheko-collagen" type="checkbox" onchange="recalcShekoTotals()"> + Collagene 15 g <span class="ml-auto">56 kcal</span></label><label class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-3 font-semibold"><input id="sheko-fibre" type="checkbox" onchange="recalcShekoTotals()"> + Fibre 10 g <span class="ml-auto">22,3 kcal</span></label></div>
+                <!-- Riepilogo calorico del frullato pronto -->
                     <div class="flex items-center justify-between pt-1 border-t border-stone-100">
                         <div>
                             <span class="text-xs text-stone-500 block">Totale Frullato Pronto:</span>
@@ -399,6 +420,9 @@
                 </div>
             </div>
 
+            <!-- Scelta pasto libero prima della registrazione -->
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3"><label for="free-meal-slot" class="block text-xs font-bold text-amber-900">Quale pasto vuoi gestire come pasto libero?</label><select id="free-meal-slot" onchange="setFreeMealSlot(this.value)" class="mt-1 w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm"><option value="">Nessuno selezionato</option><option value="pranzo">Pranzo</option><option value="cena">Cena</option></select><p class="mt-1 text-[10px] text-amber-900">Puoi inserire più alimenti in ogni pasto: sceglili dall’elenco e indica la quantità; le calorie si calcolano automaticamente.</p></div>
+
             <!-- CARD 3: REGISTRO PASTI DEL GIORNO -->
             <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
                 <div class="flex items-center justify-between">
@@ -413,13 +437,20 @@
                 <div id="meals-container" class="space-y-3.5">
                     <!-- Popolato da JS -->
                 </div>
-
                 <div class="pt-1 flex justify-end">
                     <button type="button" onclick="resetTodayMeals()" class="text-xs text-stone-400 hover:text-red-600 font-medium px-2 py-1">
                         Svuota pasti di oggi
                     </button>
                 </div>
             </div>
+
+            <section class="rounded-3xl border border-rose-200 bg-rose-50 p-4 space-y-3">
+                <div><h2 class="text-sm font-extrabold text-rose-900">🍕 Sgarri e pasti fuori</h2><p class="text-xs text-rose-800">Questa sezione è separata da pranzo e cena. Aggiungi ogni portata, bevanda o extra come voce distinta; le calorie sono stimate e modificabili.</p></div>
+                <div class="grid grid-cols-2 gap-2"><select id="treat-kind" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs"><option>Pizza intera</option><option>Trancio di pizza</option><option>Sushi / piatto misto</option><option>Portata al ristorante</option><option>Birra piccola</option><option>Birra media</option><option>Birra grande</option><option>Vino / calice</option><option>Dolce</option><option>Altro</option></select><input id="treat-name" type="text" placeholder="Descrivi questa voce" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs"></div>
+                <div class="grid grid-cols-2 gap-2"><input id="treat-kcal" type="number" min="0" placeholder="Kcal stimate (opzionale)" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs"><button type="button" onclick="addTreatItem()" class="rounded-xl bg-rose-700 px-3 py-2 text-xs font-bold text-white">+ Aggiungi voce</button></div>
+                <div id="treats-list" class="space-y-1.5 text-xs"></div>
+                <div class="text-right text-xs font-extrabold text-rose-900">Totale sgarri: <span id="treats-total">0</span> kcal</div>
+            </section>
 
             <!-- CARD 4: IDRATAZIONE -->
             <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80">
@@ -447,6 +478,7 @@
                 </div>
             </div>
 
+            <div class="rounded-3xl border border-coral-200 bg-gradient-to-br from-coral-50 to-amber-50 p-4 shadow-xs"><div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-stone-800">💛 Un incoraggiamento per oggi</h2><button type="button" onclick="nextMotivationQuote()" class="rounded-xl border border-coral-200 bg-white px-3 py-1.5 text-xs font-bold text-coral-700">Un’altra frase ↻</button></div><div id="coach-message-today" class="mt-3 rounded-2xl border border-white bg-white p-3.5 text-xs leading-relaxed text-stone-700"></div></div>
             <!-- CARD 5: MOVIMENTO & BENESSERE + EMERGENZA FAME EMOTIVA -->
             <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-4">
                 <div class="flex items-center justify-between">
@@ -463,8 +495,8 @@
                 </div>
 
                 <div>
-                    <p class="text-xs font-bold text-stone-600 mb-2">Segna il movimento fatto oggi:</p>
-                    <div id="movement-chips" class="grid grid-cols-2 gap-2"></div>
+                    <p class="text-xs font-bold text-stone-600 mb-2">Registra attività, durata e calorie (facoltative):</p>
+                    <div class="grid grid-cols-2 gap-2"><select id="movement-kind" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-semibold"><option>Camminata lenta</option><option>Camminata veloce</option><option>Camminata all’aperto</option><option>Tapis roulant</option><option>Pesetti / bottiglie</option><option>Pesi / palestra</option><option>Bicicletta</option><option>Trekking</option><option>Yoga</option><option>Faccende domestiche</option><option>Altro</option></select><input id="movement-custom" type="text" placeholder="Descrivi l’attività (facoltativo)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"><label class="text-xs font-semibold text-stone-600">Durata (minuti)<input id="movement-minutes" type="number" min="1" max="600" placeholder="es. 30" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2"></label><label class="text-xs font-semibold text-stone-600">Calorie (facoltative)<input id="movement-kcal" type="number" min="0" max="3000" placeholder="Smartwatch o stima" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2"></label></div><button type="button" onclick="addMovementEntry()" class="w-full rounded-xl bg-sage-600 px-4 py-2.5 text-xs font-bold text-white">+ Registra attività</button><div id="movement-log" class="space-y-1.5 text-xs"></div>
                 </div>
 
                 <!-- Controllo Fame & Benessere -->
@@ -493,6 +525,8 @@
                             </div>
                         </div>
                     </div>
+                    <div id="tiredness-help" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"><strong>Possibili fattori da controllare:</strong> aver dormito poco, aver mangiato meno del range che ti è stato indicato, aver fatto molto movimento, stress o altri motivi personali. Guarda nel diario i pasti, le calorie, il sonno e l’attività; riposati e non ridurre ulteriormente il cibo per compensare. Se la stanchezza è intensa o continua, chiedi consiglio a un professionista sanitario.</div>
+                    <div id="sweet-help" class="hidden rounded-xl border border-coral-200 bg-coral-50 p-3 text-xs leading-relaxed text-stone-700"><strong>Voglia di dolce:</strong> non è un fallimento. Può capitare con fame, stanchezza, stress o abitudini; verifica se hai fatto un pasto o uno spuntino e scegli con calma cosa ti va, senza punizioni o salti dei pasti.</div>
 
                     <!-- Pulsante Emergenza Fame Emotiva -->
                     <button type="button" onclick="toggleSweetEmergency()" class="w-full py-3 px-4 rounded-2xl bg-coral-50 hover:bg-coral-100 border border-coral-200 text-coral-700 font-extrabold text-xs flex items-center justify-center gap-2 transition">
@@ -523,8 +557,8 @@
             <!-- Se l'utente usa Sheko, mostra un richiamo rapido anche qui -->
             <div id="sheko-shortcut-cibi" class="bg-sage-50 rounded-2xl p-3.5 border border-sage-200 flex items-center justify-between gap-2">
                 <div class="text-xs text-sage-800">
-                    <span class="font-extrabold block">🥤 Polvere Sheko (412 kcal / 100g)</span>
-                    <span>Usa il calcolatore latte/polvere nella scheda <strong>Oggi</strong> per le dosi esatte.</span>
+                    <span class="font-extrabold block">🥤 Ricette frullato Sheko</span>
+                    <span>Usa il calcolatore delle bevande e delle grammature nella scheda <strong>Oggi</strong>.</span>
                 </div>
                 <button type="button" onclick="switchTab('oggi')" class="shrink-0 py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-bold">
                     Vai a Sheko
@@ -556,9 +590,11 @@
                 <div id="custom-food-form" class="hidden bg-sage-50/90 rounded-2xl p-4 border border-sage-200 space-y-3">
                     <h3 class="text-xs font-extrabold text-sage-800 uppercase">Salva un tuo cibo (valori per 100 g)</h3>
                     <input type="text" id="cf-name" placeholder="Nome cibo (es. Pane di segale, Yogurt X...)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                    <input type="text" id="cf-brand" placeholder="Marca / prodotto (facoltativo)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                    <label class="block text-[11px] font-semibold text-stone-600">Quantità da aggiungere subito al pasto (g)<input type="number" id="cf-grams" value="100" min="1" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"></label>
                     <div class="grid grid-cols-4 gap-2">
                         <div>
-                            <label class="text-[11px] font-bold text-stone-600 block">Kcal</label>
+                            <label class="text-[11px] font-bold text-stone-600 block">Kcal / 100 g</label>
                             <input type="number" id="cf-kcal" placeholder="250" class="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-bold">
                         </div>
                         <div>
@@ -589,7 +625,7 @@
                 <!-- Filtri Categoria su Griglia Completa (Tutte visibili senza tagli) -->
                 <div class="space-y-1.5">
                     <span class="text-[11px] font-bold text-stone-500 block">Oppure tocca una categoria per vedere tutti i cibi:</span>
-                    <div id="food-categories-bar" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div id="food-categories-bar">
                         <!-- Popolato da JS -->
                     </div>
                 </div>
@@ -633,6 +669,8 @@
                 </div>
             </div>
 
+            <div class="rounded-3xl border border-violet-200 bg-violet-50 p-4 space-y-2"><h3 class="text-sm font-extrabold text-violet-900">Ti mancano calorie per il tuo target?</h3><p class="text-xs text-violet-800">Leggi il prompt, copialo e poi apri l’IA scelta.</p><textarea id="ai-menu-prompt" readonly onclick="this.select()" rows="7" class="w-full rounded-2xl border border-violet-200 bg-white p-3 text-[11px] font-mono text-stone-700"></textarea><button type="button" onclick="copyMenuPromptForAI()" class="w-full rounded-xl bg-violet-700 px-4 py-3 text-xs font-bold text-white">📋 Copia prompt idee pasto</button><button type="button" onclick="openChosenAI()" class="w-full rounded-xl border border-violet-300 bg-white px-4 py-2.5 text-xs font-bold text-violet-800">Apri IA scelta</button></div>
+
             <!-- BOX SALVA-SERATA / CENA FUORI -->
             <div class="bg-gradient-to-br from-sky-50 via-white to-indigo-50/50 rounded-3xl p-5 shadow-xs border border-sky-200 space-y-3">
                 <div class="flex items-center justify-between">
@@ -653,13 +691,11 @@
 
             <!-- MINI LISTA DELLA SPESA INTELLIGENTE -->
             <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-3">
-                <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
-                    <span>🛒</span> Mini Lista della Spesa Consigliata
-                </h3>
-                <p class="text-xs text-stone-500">Alimenti consigliati da tenere sempre in casa per il tuo profilo:</p>
-                <div id="shopping-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <!-- Popolato da JS -->
-                </div>
+                <h3 class="text-base font-extrabold text-stone-800 flex items-center gap-2"><span>🛒</span> La mia lista della spesa</h3>
+                <p class="text-xs text-stone-500">Aggiungi solo gli articoli che vuoi acquistare; la lista parte vuota e si salva sul dispositivo.</p>
+                <div class="flex gap-2"><input id="shopping-item-input" type="text" placeholder="Scrivi un articolo" class="min-w-0 flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"><button type="button" onclick="addShoppingItem()" class="rounded-xl bg-sage-600 px-4 py-2 text-xs font-bold text-white">Aggiungi</button></div>
+                <div id="shopping-list-container" class="space-y-1.5 text-xs"></div>
+                <div class="grid grid-cols-2 gap-2"><button type="button" onclick="copyShoppingList()" class="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-bold text-stone-700">Copia la lista</button><button type="button" onclick="downloadShoppingList()" class="rounded-xl bg-sage-600 px-3 py-2 text-xs font-bold text-white">Scarica .txt</button></div>
             </div>
 
         </section>
@@ -698,6 +734,7 @@
                 <div id="weight-diff-banner" class="bg-sage-600 text-white rounded-2xl p-3.5 text-center text-xs font-bold shadow-2xs">
                     <!-- Popolato da JS -->
                 </div>
+                <div class="rounded-2xl border border-stone-200 bg-white p-3"><h3 class="mb-2 text-xs font-bold text-stone-600">Grafico dell’andamento del peso</h3><svg id="weight-chart" viewBox="0 0 360 150" role="img" aria-label="Grafico peso nel tempo" class="w-full"></svg></div>
 
                 <!-- Aggiorna Peso -->
                 <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2.5">
@@ -764,23 +801,20 @@
                         Ogni 15 giorni
                     </span>
                 </div>
-                <p class="text-xs text-stone-500 leading-relaxed">
-                    Quando la bilancia è ferma, spesso stai perdendo centimetri! Misurati ogni 2 settimane.
-                </p>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label for="cm-vita" class="text-[11px] font-bold text-stone-600 block mb-1">Girovita (cm)</label>
-                        <input type="number" step="0.5" id="cm-vita" placeholder="85" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
-                    </div>
-                    <div>
-                        <label for="cm-pancia" class="text-[11px] font-bold text-stone-600 block mb-1">Pancia (cm)</label>
-                        <input type="number" step="0.5" id="cm-pancia" placeholder="96" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
-                    </div>
-                    <div>
-                        <label for="cm-fianchi" class="text-[11px] font-bold text-stone-600 block mb-1">Fianchi (cm)</label>
-                        <input type="number" step="0.5" id="cm-fianchi" placeholder="105" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-bold text-stone-800">
-                    </div>
+                <p class="text-xs text-stone-500 leading-relaxed">Registra tutte le misure che vuoi confrontare nel tempo.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-[11px] font-bold text-stone-600">Seno (cm)<input type="number" step="0.5" id="cm-seno" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Giro seno (cm)<input type="number" step="0.5" id="cm-giroseno" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Stomaco (cm)<input type="number" step="0.5" id="cm-stomaco" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Girovita (cm)<input type="number" step="0.5" id="cm-vita" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Pancia (cm)<input type="number" step="0.5" id="cm-pancia" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Fianchi (cm)<input type="number" step="0.5" id="cm-fianchi" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Gamba destra (cm)<input type="number" step="0.5" id="cm-gamba-dx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Gamba sinistra (cm)<input type="number" step="0.5" id="cm-gamba-sx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Braccio destro (cm)<input type="number" step="0.5" id="cm-braccio-dx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Braccio sinistro (cm)<input type="number" step="0.5" id="cm-braccio-sx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Coscia destra (cm)<input type="number" step="0.5" id="cm-coscia-dx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
+                    <label class="text-[11px] font-bold text-stone-600">Coscia sinistra (cm)<input type="number" step="0.5" id="cm-coscia-sx" class="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"></label>
                 </div>
 
                 <button type="button" onclick="saveMeasurements()" class="w-full py-3 px-4 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-2xs active:scale-98 transition">
@@ -820,8 +854,15 @@
                     </span>
                     <h2 class="text-lg font-extrabold text-stone-800 mt-2">Chiedi consiglio alla tua IA</h2>
                     <p class="text-xs text-stone-600 mt-1 leading-relaxed">
-                        Non importa quale applicazione hai sul cellulare (<strong>Gemini, ChatGPT, Copilot</strong> o un'altra): l'app prepara già tutto scritto per te!
+                        Scegli il prompt, leggilo o copialo; poi apri l’intelligenza artificiale selezionata e incollalo nella chat.
                     </p>
+                </div>
+
+                <div class="rounded-2xl border border-sage-200 bg-sage-50 p-3 space-y-2">
+                    <label for="ai-provider-select" class="block text-xs font-bold text-sage-800">Scegli l’intelligenza artificiale</label>
+                    <select id="ai-provider-select" onchange="saveAIProvider()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2.5 text-sm font-semibold"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="copilot">Copilot</option><option value="perplexity">Perplexity</option><option value="claude">Claude</option><option value="meta">Meta AI</option><option value="custom">Preferita / altra IA</option></select>
+                    <input id="ai-custom-url" type="url" placeholder="Per altra IA: indirizzo https://…" class="hidden w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs">
+                    <p class="text-[11px] text-stone-600">Ogni richiesta qui sotto ha il proprio testo e i propri pulsanti: prima Copia prompt, poi Apri IA scelta. Nella chat incolla il testo e premi Invio.</p>
                 </div>
 
                 <!-- 3 Step Visivi -->
@@ -829,13 +870,13 @@
                     <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
                         <span class="w-7 h-7 rounded-full bg-sage-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
                         <div class="text-xs text-stone-700 leading-relaxed">
-                            <strong>Tocca uno dei pulsanti qui sotto</strong> per copiare automaticamente in memoria il tuo diario o la domanda per la foto del piatto.
+                            <strong>Leggi il prompt specifico</strong> sopra il pulsante che vuoi usare.
                         </div>
                     </div>
                     <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
                         <span class="w-7 h-7 rounded-full bg-sage-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
                         <div class="text-xs text-stone-700 leading-relaxed">
-                            <strong>Apri l'app di Intelligenza Artificiale che hai sul cellulare</strong> (Gemini, ChatGPT, Copilot o quella che usi di solito).
+                            <strong>Premi prima Copia prompt e poi Apri IA scelta.</strong>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
@@ -846,34 +887,28 @@
                     </div>
                 </div>
 
-                <!-- PULSANTE 1: COPIA IL DIARIO DI OGGI -->
+                <!-- PROMPT DIARIO -->
                 <div class="pt-1 space-y-2">
-                    <button type="button" onclick="copyDiaryForAI()" class="w-full py-4 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-sm shadow-md active:scale-98 transition flex items-center justify-center gap-2">
-                        <span>📋</span> Copia il Diario di Oggi per la tua IA
-                    </button>
+                    <label for="ai-diary-prompt" class="block text-xs font-extrabold text-sage-800">Prompt da copiare: diario di oggi</label>
+                    <textarea id="ai-diary-prompt" readonly onclick="this.select()" rows="10" class="w-full rounded-2xl border border-sage-200 bg-sage-50 p-3 text-[11px] font-mono text-stone-700"></textarea>
+                    <button type="button" onclick="copyDiaryForAI()" class="w-full py-3 px-5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-extrabold text-sm">📋 Copia prompt del diario</button>
+                    <button type="button" onclick="openChosenAI()" class="w-full py-2.5 px-5 rounded-2xl border border-sage-300 bg-white text-sage-800 font-bold text-sm">Apri IA scelta</button>
                     <p class="text-[11px] text-stone-500 text-center">
                         Include i tuoi dati, il profilo salute, le dosi esatte Sheko (se attive), i pasti, l'acqua, il movimento e le regole del metodo 2.1.
                     </p>
                 </div>
 
-                <!-- PULSANTE 2: COPIA DOMANDA PER FOTO PIATTO -->
+                <!-- PROMPT FOTO PIATTO -->
                 <div class="pt-3 border-t border-stone-100 space-y-2">
-                    <button type="button" onclick="copyPhotoPromptForAI()" class="w-full py-3.5 px-5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-sm shadow-sm active:scale-98 transition flex items-center justify-center gap-2">
-                        <span>📸</span> Copia domanda per Foto Piatto
-                    </button>
+                    <label for="ai-photo-prompt" class="block text-xs font-extrabold text-coral-700">Prompt da copiare: foto del piatto</label>
+                    <textarea id="ai-photo-prompt" readonly onclick="this.select()" rows="5" class="w-full rounded-2xl border border-coral-200 bg-coral-50 p-3 text-[11px] font-mono text-stone-700"></textarea>
+                    <button type="button" onclick="copyPhotoPromptForAI()" class="w-full py-3 px-5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-sm">📋 Copia prompt per la foto</button>
+                    <button type="button" onclick="openChosenAI()" class="w-full py-2.5 px-5 rounded-2xl border border-coral-200 bg-white text-coral-700 font-bold text-sm">Apri IA scelta</button>
                     <p class="text-[11px] text-stone-500 text-center leading-relaxed">
-                        Vuoi fotografare un piatto per farti stimare le calorie? Tocca questo tasto, apri la tua IA, allega la foto con il tasto <strong>+ / Fotocamera</strong>, incolla il testo e invia!
+                        Dopo aver copiato il prompt e aperto l’IA, allega la foto con <strong>+ / Fotocamera</strong>, incolla il testo e invia.
                     </p>
                 </div>
-            </div>
-
-            <!-- ANTEPRIMA DEL TESTO PREPARATO -->
-            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Anteprima testo pronto</h3>
-                    <span class="text-[11px] text-sage-700 font-semibold">Aggiornato in tempo reale</span>
-                </div>
-                <textarea id="ai-prompt-preview" readonly rows="8" class="w-full rounded-2xl border border-stone-200 bg-stone-50 p-3 text-xs font-mono text-stone-700 focus:outline-none"></textarea>
+                <div class="pt-3 border-t border-stone-100 space-y-2"><label for="ai-wellness-prompt" class="block text-xs font-extrabold text-amber-800">Prompt da copiare: fame, stanchezza o stallo</label><textarea id="ai-wellness-prompt" readonly onclick="this.select()" rows="10" class="w-full rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] font-mono text-stone-700"></textarea><button type="button" onclick="copyWellnessPromptForAI()" class="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold text-sm">📋 Copia prompt per il consiglio</button><button type="button" onclick="openChosenAI()" class="w-full py-2.5 rounded-2xl border border-amber-200 bg-white text-amber-800 font-bold text-sm">Apri IA scelta</button></div>
             </div>
 
         </section>
@@ -953,6 +988,7 @@
 
             <div>
                 <span class="text-xs font-bold text-stone-700 block mb-1.5">A quale pasto vuoi aggiungerlo?</span>
+                <button type="button" id="add-food-to-pending-meal" onclick="confirmAddFoodFromModal(pendingMealKey)" class="hidden mb-2 w-full rounded-xl bg-sage-700 px-3 py-2.5 text-xs font-bold text-white"></button>
                 <div class="grid grid-cols-4 gap-1.5">
                     <button type="button" onclick="confirmAddFoodFromModal('colazione')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Colazione</button>
                     <button type="button" onclick="confirmAddFoodFromModal('pranzo')" class="py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Pranzo</button>
@@ -989,31 +1025,23 @@
         };
 
         // ---------------------------------------------------------
-        // 2. DATI UFFICIALI SHEKO (9 COMBINAZIONI + 412 KCAL/100g)
+        // 2. DATI SHEKO (11 COMBINAZIONI DELL'UTENTE)
         // ---------------------------------------------------------
-        const SHEKO_POWDER_100G = {
-            kcal: 412,
-            p: 42.0,
-            c: 32.0,
-            f: 11.0
-        };
-
+        // Ricette iniziali fornite dall'utente; kcal base per 100 ml/g modificabili.
         const SHEKO_BASES = [
-            { id: 'ps', name: 'Latte parzialmente scremato', qty: 275, unit: 'ml', powder: 18, defaultKcal100: 47, p100: 3.3, c100: 4.9, f100: 1.6 },
-            { id: 'sl', name: 'Latte senza lattosio', qty: 275, unit: 'ml', powder: 18, defaultKcal100: 47, p100: 3.3, c100: 4.9, f100: 1.6 },
-            { id: 'mandorla', name: 'Latte di mandorle', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 24, p100: 0.5, c100: 3.0, f100: 1.1 },
-            { id: 'soia', name: 'Latte di soia', qty: 275, unit: 'ml', powder: 27, defaultKcal100: 38, p100: 3.3, c100: 1.8, f100: 1.8 },
-            { id: 'avena', name: 'Latte di avena', qty: 350, unit: 'ml', powder: 25, defaultKcal100: 45, p100: 0.8, c100: 7.0, f100: 1.5 },
-            { id: 'riso', name: 'Latte di riso', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 58, p100: 0.2, c100: 11.5, f100: 1.0 },
-            { id: 'cocco', name: 'Latte di cocco (da bere)', qty: 275, unit: 'ml', powder: 36, defaultKcal100: 20, p100: 0.2, c100: 2.0, f100: 1.5 },
-            { id: 'yogurt', name: 'Yogurt magro o Skyr', qty: 200, unit: 'g', powder: 18, defaultKcal100: 55, p100: 8.5, c100: 4.0, f100: 0.2 },
-            { id: 'kefir', name: 'Kefir', qty: 200, unit: 'g', powder: 18, defaultKcal100: 45, p100: 3.5, c100: 4.0, f100: 1.5 }
-        ];
-
-        // ---------------------------------------------------------
-        // 3. ARCHIVIO OFFLINE DI OLTRE 210 CIBI ITALIANI PER 100g
-        // ---------------------------------------------------------
-        // Tag salute: sugar (alto zucchero/IG), satFat (grassi saturi/colesterolo), lactose (lattosio), gluten (glutine)
+            {id:'ps',name:'Latte parzialmente scremato',qty:275,unit:'ml',powder:18,total:203},
+            {id:'scremato',name:'Latte scremato',qty:300,unit:'ml',powder:25,total:206},
+            {id:'sl',name:'Latte senza lattosio (p.s.)',qty:275,unit:'ml',powder:18,total:203},
+            {id:'soia',name:'Bevanda alla soia senza zuccheri',qty:300,unit:'ml',powder:25,total:200},
+            {id:'mandorla',name:'Bevanda alla mandorla senza zuccheri',qty:300,unit:'ml',powder:36,total:184},
+            {id:'avena',name:'Bevanda all’avena senza zuccheri',qty:250,unit:'ml',powder:25,total:206},
+            {id:'cocco',name:'Bevanda al cocco senza zuccheri',qty:300,unit:'ml',powder:32,total:189},
+            {id:'yogurt_magro',name:'Yogurt magro bianco',qty:250,unit:'g',powder:27,total:199},
+            {id:'greco0',name:'Yogurt greco 0%',qty:200,unit:'g',powder:22,total:203},
+            {id:'kefir',name:'Kefir bianco naturale',qty:250,unit:'ml',powder:22,total:201},
+            {id:'skyr',name:'Skyr bianco naturale',qty:200,unit:'g',powder:18,total:199}
+        ].map(b=>({...b,defaultKcal100:Math.round(((b.total-b.powder*4.02)/b.qty*100)*10)/10,p100:3.3,c100:4.9,f100:1.6}));
+        const SHEKO_POWDER_100G = {kcal:402,p:0,c:0,f:0};
         const DEFAULT_FOOD_DB = [
             // VERDURE & ORTAGGI
             { id: 'f118', name: 'Zucchine', cat: 'Verdure & Ortaggi', kcal: 16, p: 1.3, c: 2.5, f: 0.1, tags: [] },
@@ -1267,7 +1295,11 @@
             { id: 'f207', name: 'Bevanda vegetale di avena', cat: 'Condimenti & Dolci', kcal: 45, p: 0.8, c: 7.0, f: 1.5, tags: [] },
             { id: 'f208', name: 'Hummus di ceci', cat: 'Condimenti & Dolci', kcal: 215, p: 7.5, c: 16.0, f: 13.0, tags: [] },
             { id: 'f209', name: 'Passata / Sugo al basilico pronto', cat: 'Condimenti & Dolci', kcal: 48, p: 1.5, c: 6.5, f: 1.8, tags: [] },
-            { id: 'f210', name: 'Ragù alla bolognese pronto', cat: 'Condimenti & Dolci', kcal: 135, p: 9.5, c: 4.5, f: 8.8, tags: ['satFat'] }
+            { id: 'f210', name: 'Ragù alla bolognese pronto', cat: 'Condimenti & Dolci', kcal: 135, p: 9.5, c: 4.5, f: 8.8, tags: ['satFat'] },
+            { id: 'sp1', name: 'Cannella macinata', cat: 'Spezie & Erbe', kcal: 247, p: 4.0, c: 81.0, f: 1.2, tags: [] },
+            { id: 'sp2', name: 'Pepe nero', cat: 'Spezie & Erbe', kcal: 251, p: 10.4, c: 64.0, f: 3.3, tags: [] },
+            { id: 'sp3', name: 'Curcuma', cat: 'Spezie & Erbe', kcal: 312, p: 9.7, c: 67.1, f: 3.3, tags: [] },
+            { id: 'sp4', name: 'Basilico fresco', cat: 'Spezie & Erbe', kcal: 23, p: 3.2, c: 2.7, f: 0.6, tags: [] }
         ];
 
         // ---------------------------------------------------------
@@ -1280,15 +1312,15 @@
                 "Ottimo ritmo! Ricorda che dimagrire in modo sano e duraturo non è una corsa di velocità, ma una passeggiata costante che ti cambia le abitudini per sempre."
             ],
             stallo: [
-                "💛 <strong>La bilancia è ferma? È normalissimo!</strong> Quando hai già perso diversi chili o ti stai avvicinando al tuo peso forma, il corpo attraversa fasi in cui <em>'fissa'</em> il peso raggiunto e ridistribuisce i liquidi. Non è un fallimento: è il tuo organismo che si assesta!",
-                "📏 <strong>Guarda oltre il numero della bilancia:</strong> Durante gli stalli, spesso la bilancia resta identica per 2-3 settimane mentre perdi centimetri su girovita e fianchi. Controlla i tuoi vestiti e bevi almeno 2 litri d'acqua al giorno per aiutare il corpo a rilasciare la ritenzione.",
-                "🔍 <strong>Piccolo check con serenità:</strong> Se lo stallo dura da più di 2 settimane, controlla con sincerità due cose: 1) non aver aggiunto piccoli extra 'invisibili' (un cucchiaio d'olio in più, un assaggio mentre cucini); 2) aggiungi 15-20 minuti di camminata tranquilla e prediligi cene leggere con proteine e verdure.",
-                "🏔️ <strong>Più ci si avvicina al traguardo, più i passi si fanno lenti:</strong> I primi chili scendono velocemente, mentre gli ultimi richiedono molta più pazienza perché il corpo difende le sue riserve. Chi vince non è chi va veloce all'inizio, ma chi non molla proprio durante lo stallo!"
+                "💛 <strong>Una fase senza cali non cancella i progressi.</strong> Il peso può oscillare e il suo andamento non è lineare. Guarda con calma le tendenze nel tempo e ricordati che non devi affrontarlo da sola.",
+                "🌿 <strong>La bilancia non misura il tuo impegno.</strong> Continua a prenderti cura di te con regolarità; non serve punirti o ridurre ancora il cibo perché il peso è fermo.",
+                "📏 <strong>Puoi osservare anche altri segnali:</strong> come ti senti, la vestibilità dei vestiti e le misure registrate nel tempo. Se il blocco ti preoccupa o dura, confrontati con il professionista che ti segue.",
+                "🏔️ <strong>I percorsi hanno pause e ripartenze.</strong> Fai un passo alla volta: una settimana difficile non decide il risultato del tuo percorso."
             ],
             sforo: [
-                "🌸 <strong>Nessun senso di colpa!</strong> Un pasto abbondante o una giornata fuori riga non rovinano settimane di impegno. Non saltare mai il pasto successivo per punirti: riprendi subito dal prossimo pasto con leggerezza e bevi tanta acqua.",
-                "💧 <strong>Cosa succede domani sulla bilancia:</strong> Se dopo uno sgarro vedi mezzo chilo o un chilo in più, sappi che è quasi tutta acqua trattenuta dal sale e dai carboidrati. Torna nel tuo range calorico oggi e in 2-3 giorni l'ago scenderà di nuovo.",
-                "🔄 <strong>Riparti subito dal prossimo bicchiere d'acqua:</strong> La differenza tra chi raggiunge l'obiettivo e chi molla sta tutta qui: non trasformare una giornata storta in una settimana intera. Oggi si ricomincia con calma!"
+                "🌸 <strong>Nessun senso di colpa.</strong> Un pasto diverso dal solito non annulla il percorso. Non compensare saltando i pasti: riprendi con serenità alla prossima occasione.",
+                "💛 <strong>Puoi goderti una cena fuori senza giudicarti.</strong> Le stime al ristorante sono approssimative; annota ciò che ricordi e vai avanti con la tua routine abituale.",
+                "🔄 <strong>Una giornata non definisce il tuo percorso.</strong> Fai una pausa, respira e scegli il prossimo passo che ti fa stare bene."
             ]
         };
 
@@ -1320,7 +1352,9 @@
                 currentWeight: 78,
                 goalWeight: 65,
                 activity: 1.375,
-                health: ['nessuna'], // 'nessuna', 'diabete', 'colesterolo', 'lattosio', 'glutine'
+                sleepHours: 7,
+                health: ['nessuna'], // esigenze selezionate nel profilo
+                otherHealth: '',
                 targetKcal: 1350,
                 tdee: 1850
             },
@@ -1332,6 +1366,8 @@
                     spuntino: [],
                     cena: []
                 },
+                treats: [],
+                freeMealSlot: '',
                 waterGlasses: 0,
                 movements: [],
                 hunger: 5,
@@ -1350,11 +1386,13 @@
             },
             weightHistory: [],
             measurementsHistory: [],
-            customFoods: []
+            customFoods: [],
+            shoppingList: []
         };
 
         let activeFoodCategory = 'Tutti';
         let selectedModalFood = null;
+        let pendingMealKey = null;
 
         // ---------------------------------------------------------
         // 6. INIZIALIZZAZIONE E SALVATAGGIO
@@ -1371,6 +1409,7 @@
                         appState.today = {
                             dateStr: currentDay,
                             meals: { colazione: [], pranzo: [], spuntino: [], cena: [] },
+                            treats: [], freeMealSlot: '',
                             waterGlasses: 0,
                             movements: [],
                             hunger: 5,
@@ -1412,6 +1451,7 @@
             document.getElementById('setup-weight').value = appState.profile.currentWeight;
             document.getElementById('setup-goal').value = appState.profile.goalWeight;
             document.getElementById('setup-activity').value = String(appState.profile.activity);
+            document.getElementById('setup-sleep').value = appState.profile.sleepHours ?? 7;
             renderHealthConditionButtons();
             document.getElementById('setup-modal').classList.remove('hidden');
         }
@@ -1468,8 +1508,22 @@
             renderHealthConditionButtons();
         }
 
+        function saveOtherHealth(value) {
+            appState.profile.otherHealth = (value || '').trim();
+            saveAppState();
+            const badge = document.getElementById('badge-health');
+            if (badge) updateHealthBadge();
+        }
+
+        function updateHealthBadge() {
+            const healthNames = {nessuna:'Bilanciato',nutrizionista:'Piano Nutrizionista',diabete:'Glicemia / Diabete',colesterolo:'Colesterolo',lattosio:'Senza Lattosio',glutine:'Senza Glutine'};
+            const names = (appState.profile.health || ['nessuna']).map(k => k === 'altro' ? (appState.profile.otherHealth ? `Altro: ${appState.profile.otherHealth}` : 'Altro') : (healthNames[k] || k));
+            const badge = document.getElementById('badge-health');
+            if (badge) badge.textContent = names.join(' + ');
+        }
+
         function renderHealthConditionButtons() {
-            const all = ['nessuna', 'nutrizionista', 'diabete', 'colesterolo', 'lattosio', 'glutine'];
+            const all = ['nessuna', 'nutrizionista', 'diabete', 'colesterolo', 'lattosio', 'glutine', 'altro'];
             const currentHealth = Array.isArray(appState.profile.health) ? appState.profile.health : ['nessuna'];
             all.forEach(key => {
                 const btn = document.getElementById('health-btn-' + key);
@@ -1485,6 +1539,33 @@
                     btn.lastElementChild.className = 'text-xs text-stone-400';
                 }
             });
+            const otherField = document.getElementById('health-other-field');
+            const otherInput = document.getElementById('health-other-input');
+            if (otherField) otherField.classList.toggle('hidden', !currentHealth.includes('altro'));
+            if (otherInput) otherInput.value = appState.profile.otherHealth || '';
+        }
+
+        function calculateProfileMetrics(weight, height, age, sex, activity, goal) {
+            const basal = Math.round(10 * weight + 6.25 * height - 5 * age + (sex === 'F' ? -161 : 5));
+            const bmi = Math.round((weight / ((height / 100) ** 2)) * 10) / 10;
+            const maintenance = Math.round(basal * activity);
+            const userFloor = sex === 'F' ? 1300 : 1500;
+            const min = weight <= goal ? maintenance : Math.max(userFloor, maintenance - 500);
+            const max = weight <= goal ? maintenance : Math.max(min, maintenance - 300);
+            return {basal, bmi, maintenance, min, max, target: Math.round((min + max) / 2)};
+        }
+
+        function saveCalorieRange() {
+            const min = Math.round(parseFloat(document.getElementById('custom-range-min').value));
+            const max = Math.round(parseFloat(document.getElementById('custom-range-max').value));
+            const floor = appState.profile.sex === 'F' ? 1300 : 1500;
+            if (!Number.isFinite(min) || !Number.isFinite(max) || min < floor || max < min) {
+                showToast(`Inserisci un range valido (minimo indicativo ${floor} kcal)`, '⚠️'); return;
+            }
+            appState.profile.targetMinKcal = min; appState.profile.targetMaxKcal = max;
+            appState.profile.targetKcal = Math.round((min + max) / 2); appState.profile.rangeManual = true;
+            saveAppState(); renderTodayTab(); renderMenuTab();
+            showToast('Range personalizzato salvato', '✅');
         }
 
         function completeSetup() {
@@ -1493,20 +1574,11 @@
             const weight = parseFloat(document.getElementById('setup-weight').value) || 75;
             const goal = parseFloat(document.getElementById('setup-goal').value) || 65;
             const activity = parseFloat(document.getElementById('setup-activity').value) || 1.375;
+            const sleepHours = parseFloat(document.getElementById('setup-sleep').value) || 7;
 
-            // Formula scientifica Mifflin-St Jeor (F: -161, M: +5)
-            const sexOffset = appState.profile.sex === 'F' ? -161 : 5;
-            const bmr = (10 * weight) + (6.25 * height) - (5 * age) + sexOffset;
-            const tdee = Math.round(bmr * activity);
-
-            // Deficit sostenibile (~450 kcal sotto TDEE) con soglia minima di sicurezza (1100 kcal F / 1300 kcal M)
-            const minSafeKcal = appState.profile.sex === 'F' ? 1100 : 1300;
-            let targetKcal = Math.round(tdee - 450);
-            if (weight <= goal) {
-                targetKcal = tdee; // Mantenimento se già al peso obiettivo
-            } else if (targetKcal < minSafeKcal) {
-                targetKcal = minSafeKcal;
-            }
+            // Stima Mifflin-St Jeor; range orientativo con deficit moderato e pavimento al basale.
+            const metrics = calculateProfileMetrics(weight, height, age, appState.profile.sex, activity, goal);
+            const bmr = metrics.basal, tdee = metrics.maintenance, targetKcal = metrics.target;
 
             if (!appState.setupCompleted) {
                 appState.profile.startWeight = weight;
@@ -1516,8 +1588,14 @@
             appState.profile.currentWeight = weight;
             appState.profile.goalWeight = goal;
             appState.profile.activity = activity;
+            appState.profile.sleepHours = sleepHours;
             appState.profile.tdee = tdee;
+            appState.profile.bmr = bmr;
+            appState.profile.bmi = metrics.bmi;
+            appState.profile.targetMinKcal = metrics.min;
+            appState.profile.targetMaxKcal = metrics.max;
             appState.profile.targetKcal = targetKcal;
+            appState.profile.rangeManual = false;
             appState.setupCompleted = true;
 
             if (appState.weightHistory.length === 0) {
@@ -1543,6 +1621,7 @@
         // 8. NAVIGAZIONE TRA LE 5 SCHEDE
         // ---------------------------------------------------------
         function switchTab(tabName) {
+            if (tabName !== 'cibi') pendingMealKey = null;
             const tabs = ['oggi', 'cibi', 'menu', 'bilancia', 'ia'];
             tabs.forEach(t => {
                 const section = document.getElementById('tab-' + t);
@@ -1574,7 +1653,7 @@
         function initShekoSelect() {
             const select = document.getElementById('sheko-base-select');
             select.innerHTML = SHEKO_BASES.map(b =>
-                `<option value="${b.id}">${b.name} (${b.qty} ${b.unit} + ${b.powder}g polvere)</option>`
+                `<option value="${b.id}">${b.name} (${b.qty} ${b.unit} + dose Sheko ${b.powder}g)</option>`
             ).join('');
             select.value = appState.shekoSelection.baseId || 'ps';
             document.getElementById('sheko-custom-base-kcal').value = appState.shekoSelection.customKcal100;
@@ -1614,12 +1693,13 @@
             const data = getCalculatedShekoData();
             document.getElementById('sheko-liquid-qty').textContent = `${data.baseObj.qty} ${data.baseObj.unit}`;
             document.getElementById('sheko-powder-qty').textContent = `${data.baseObj.powder} g`;
-            document.getElementById('sheko-total-kcal').textContent = data.totalKcal;
+            const extras = (document.getElementById('sheko-collagen')?.checked ? 56 : 0) + (document.getElementById('sheko-fibre')?.checked ? 22.3 : 0);
+            document.getElementById('sheko-total-kcal').textContent = Math.round(data.totalKcal + extras);
             document.getElementById('sheko-total-macros').textContent = `Prot: ${data.totalP}g • Carb: ${data.totalC}g • Gras: ${data.totalF}g`;
 
             const hintEl = document.getElementById('sheko-standard-hint');
             if (hintEl) {
-                hintEl.innerHTML = `Valore standard: <strong>${data.baseObj.defaultKcal100} kcal</strong> per 100 ${data.baseObj.unit}. <strong>Se la confezione del tuo latte riporta un valore diverso dai ${data.baseObj.defaultKcal100} standard, modificalo manualmente nella casella qui a fianco.</strong>`;
+                hintEl.innerHTML = `Valore iniziale di riferimento: <strong>${data.baseObj.defaultKcal100} kcal</strong> per 100 ${data.baseObj.unit}. Leggi l’etichetta della tua confezione e inserisci qui il valore specifico della marca: il totale del frullato si aggiornerà.`;
             }
 
             saveAppState();
@@ -1629,15 +1709,16 @@
             const data = getCalculatedShekoData();
             appState.today.meals[mealKey].push({
                 id: 'sh_' + Date.now(),
-                name: `Frullato Sheko (${data.baseObj.name} ${data.baseObj.qty}${data.baseObj.unit} + ${data.baseObj.powder}g)`,
-                kcal: data.totalKcal,
+                name: `Frullato Sheko (${data.baseObj.name} ${data.baseObj.qty}${data.baseObj.unit} + ${data.baseObj.powder}g)${document.getElementById('sheko-collagen')?.checked ? ' + Collagene' : ''}${document.getElementById('sheko-fibre')?.checked ? ' + Fibre' : ''}`,
+                kcal: Math.round(data.totalKcal + (document.getElementById('sheko-collagen')?.checked ? 56 : 0) + (document.getElementById('sheko-fibre')?.checked ? 22.3 : 0)),
                 p: data.totalP,
                 c: data.totalC,
                 f: data.totalF
             });
             saveAppState();
             renderTodayTab();
-            showToast(`Frullato Sheko aggiunto a ${mealKey} (${data.totalKcal} kcal)!`, '🥤');
+            const totalWithExtras = data.totalKcal + (document.getElementById('sheko-collagen')?.checked ? 56 : 0) + (document.getElementById('sheko-fibre')?.checked ? 22.3 : 0);
+            showToast(`Frullato Sheko aggiunto a ${mealKey} (${Math.round(totalWithExtras)} kcal)!`, '🥤');
         }
 
         // ---------------------------------------------------------
@@ -1648,28 +1729,16 @@
 
             // Badge percorso e salute
             const badgeMode = document.getElementById('badge-mode');
-            const shekoCard = document.getElementById('sheko-calculator-card');
             const shekoShortcut = document.getElementById('sheko-shortcut-cibi');
             if (appState.profile.useSheko) {
                 badgeMode.textContent = '🥤 Percorso Sheko';
-                shekoCard.classList.remove('hidden');
                 if (shekoShortcut) shekoShortcut.classList.remove('hidden');
             } else {
                 badgeMode.textContent = '🥗 Alimentazione Libera';
-                shekoCard.classList.add('hidden');
                 if (shekoShortcut) shekoShortcut.classList.add('hidden');
             }
 
-            const healthNames = {
-                nessuna: 'Bilanciato',
-                nutrizionista: 'Piano Nutrizionista',
-                diabete: 'Glicemia / Diabete',
-                colesterolo: 'Colesterolo',
-                lattosio: 'Senza Lattosio',
-                glutine: 'Senza Glutine'
-            };
-            const activeHealth = (appState.profile.health || ['nessuna']).map(k => healthNames[k] || k).join(' + ');
-            document.getElementById('badge-health').textContent = activeHealth;
+            updateHealthBadge();
 
             // Calcolo totali giornata
             let eatenKcal = 0, totalP = 0, totalC = 0, totalF = 0;
@@ -1681,8 +1750,20 @@
                     totalF += item.f || 0;
                 });
             });
+            (appState.today.treats || []).forEach(item => { eatenKcal += Number(item.kcal) || 0; });
 
-            const target = appState.profile.targetKcal;
+            const prof = appState.profile;
+            let metrics = calculateProfileMetrics(Number(prof.currentWeight)||75, Number(prof.height)||165, Number(prof.age)||40, prof.sex||'F', Number(prof.activity)||1.2, Number(prof.goalWeight)||65);
+            if (prof.rangeManual && Number(prof.targetMinKcal) > 0 && Number(prof.targetMaxKcal) >= Number(prof.targetMinKcal)) metrics = {...metrics, min:Number(prof.targetMinKcal), max:Number(prof.targetMaxKcal), target:Math.round((Number(prof.targetMinKcal)+Number(prof.targetMaxKcal))/2)};
+            prof.bmr = metrics.basal; prof.bmi = metrics.bmi; prof.tdee = metrics.maintenance;
+            prof.targetMinKcal = metrics.min; prof.targetMaxKcal = metrics.max; prof.targetKcal = metrics.target;
+            const target = metrics.target;
+            document.getElementById('bmr-display').textContent = `${metrics.basal} kcal`;
+            document.getElementById('bmi-display').textContent = `${metrics.bmi}`;
+            document.getElementById('kcal-range-display').textContent = `${metrics.min}–${metrics.max} kcal`;
+            document.getElementById('kcal-mean-display').textContent = `${metrics.target} kcal`;
+            document.getElementById('custom-range-min').value = metrics.min;
+            document.getElementById('custom-range-max').value = metrics.max;
             const left = target - eatenKcal;
 
             document.getElementById('kcal-target-display').textContent = target;
@@ -1747,17 +1828,17 @@
                 return `
                 <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200/70 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-stone-800">${m.label}</span>
+                        <span class="text-xs font-extrabold text-stone-800">${m.label}${appState.today.freeMealSlot===m.key?' · Pasto libero':''}</span>
                         <span class="text-xs font-extrabold text-sage-700">${mealKcal} kcal</span>
                     </div>
                     <div class="space-y-1.5">${itemsHtml}</div>
-                    <div class="flex gap-1.5 pt-1">
-                        <input type="text" id="quick-name-${m.key}" placeholder="Aggiungi veloce (es. Caffè, Mela...)" class="flex-1 min-w-0 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs">
-                        <input type="number" id="quick-kcal-${m.key}" placeholder="Kcal" class="w-16 rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-xs font-bold text-center">
-                        <button type="button" onclick="addQuickMealItem('${m.key}')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">+</button>
-                    </div>
+                    <div class="rounded-xl border border-sage-200 bg-white p-2 space-y-1.5"><label class="block text-[10px] font-bold text-stone-600" for="meal-food-${m.key}">Cerca e scegli un alimento</label><div class="grid grid-cols-[1fr_64px_auto] gap-1.5"><input id="meal-food-${m.key}" list="meal-food-list-${m.key}" oninput="previewMealFood('${m.key}')" placeholder="Scrivi mela, pollo, kefir…" class="min-w-0 rounded-lg border border-stone-300 bg-white px-2 py-2 text-[11px]"><datalist id="meal-food-list-${m.key}">${getAllFoods().map(f=>`<option value="${f.name}" label="${f.cat} · ${f.kcal} kcal ogni 100 g"></option>`).join('')}</datalist><input id="meal-grams-${m.key}" type="number" min="1" value="100" oninput="previewMealFood('${m.key}')" aria-label="Quantità in grammi" class="w-full rounded-lg border border-stone-300 px-1 py-2 text-xs text-center"><button type="button" onclick="addSelectedFoodToMeal('${m.key}')" class="rounded-lg bg-sage-600 px-2 py-2 text-[10px] font-bold text-white">Aggiungi</button></div><div class="flex justify-between"><span id="meal-preview-${m.key}" class="text-[10px] text-sage-700">Scrivi o scegli un alimento: le calorie compariranno qui</span><button type="button" onclick="openMealFoodArchive('${m.key}', true)" class="text-[10px] font-bold text-stone-600 underline">Non è in elenco? Inseriscilo</button></div></div>
+                    <div class="grid grid-cols-2 gap-1.5"><button type="button" onclick="openMealFoodArchive('${m.key}')" class="rounded-xl bg-sage-600 px-2 py-2 text-[11px] font-bold text-white">Cerca nell’elenco completo</button><button type="button" onclick="addShekoToMeal('${m.key}')" class="rounded-xl border border-sage-300 bg-sage-50 px-2 py-2 text-[11px] font-bold text-sage-800">+ Frullato con opzioni</button></div>
                 </div>`;
             }).join('');
+            const freeSlot = document.getElementById('free-meal-slot');
+            if (freeSlot) freeSlot.value = appState.today.freeMealSlot || '';
+            renderTreats();
 
             // Idratazione
             const glasses = appState.today.waterGlasses || 0;
@@ -1773,11 +1854,7 @@
             const tip = MOVEMENT_TIPS[(appState.coach.moveTipIndex || 0) % MOVEMENT_TIPS.length];
             document.getElementById('movement-tip-box').innerHTML = tip;
 
-            const moveChips = document.getElementById('movement-chips');
-            moveChips.innerHTML = MOVEMENT_ITEMS.map(label => {
-                const active = (appState.today.movements || []).includes(label);
-                return `<button type="button" onclick="toggleMovementItem('${label.replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl border text-left text-xs font-bold transition ${active ? 'bg-sage-600 text-white border-sage-600' : 'bg-stone-50 text-stone-700 border-stone-200'}">${active ? '✓ ' : '+ '}${label}</button>`;
-            }).join('');
+            renderMovementLog();
 
             // Fame, Voglie, Stanchezza, Note
             const hVal = appState.today.hunger ?? 5;
@@ -1787,7 +1864,30 @@
 
             updateToggleBtnStyle('btn-sweet', appState.today.sweetCraving);
             updateToggleBtnStyle('btn-tired', appState.today.tiredness);
+            document.getElementById('tiredness-help').classList.toggle('hidden', !appState.today.tiredness);
+            document.getElementById('sweet-help').classList.toggle('hidden', !appState.today.sweetCraving);
             document.getElementById('daily-notes').value = appState.today.notes || '';
+        }
+
+        function previewMealFood(mealKey) {
+            const typed = (document.getElementById(`meal-food-${mealKey}`)?.value || '').trim().toLocaleLowerCase('it');
+            const food = getAllFoods().find(f => f.name.toLocaleLowerCase('it') === typed);
+            const grams = Math.max(0, parseFloat(document.getElementById(`meal-grams-${mealKey}`)?.value) || 0);
+            const preview = document.getElementById(`meal-preview-${mealKey}`);
+            if (preview) preview.textContent = food ? `${food.name}: ${Math.round(food.kcal * grams / 100)} kcal per ${grams} g` : typed ? 'Scegli un suggerimento dall’elenco oppure usa “Non è in elenco? Inseriscilo”.' : 'Scrivi o scegli un alimento: le calorie compariranno qui';
+        }
+
+        function addSelectedFoodToMeal(mealKey) {
+            const typed = (document.getElementById(`meal-food-${mealKey}`)?.value || '').trim().toLocaleLowerCase('it');
+            const food = getAllFoods().find(f => f.name.toLocaleLowerCase('it') === typed);
+            const grams = Math.max(0, parseFloat(document.getElementById(`meal-grams-${mealKey}`)?.value) || 0);
+            if (!food) { showToast('Scegli un suggerimento dall’elenco oppure aggiungi il prodotto mancante.', '⚠️'); return; }
+            if (grams <= 0) { showToast('Indica una quantità maggiore di zero.', '⚠️'); return; }
+            const factor = grams / 100;
+            appState.today.meals[mealKey].push({id:'m_'+Date.now(),name:`${food.name} (${grams} g)`,kcal:Math.round(food.kcal*factor),p:Math.round(food.p*factor*10)/10,c:Math.round(food.c*factor*10)/10,f:Math.round(food.f*factor*10)/10});
+            saveAppState();
+            renderTodayTab();
+            showToast(`${food.name} aggiunto a ${mealKey}: ${Math.round(food.kcal*factor)} kcal`, '✅');
         }
 
         function addQuickMealItem(mealKey) {
@@ -1813,6 +1913,28 @@
             renderTodayTab();
             showToast(`Aggiunto a ${mealKey}!`, '✅');
         }
+
+        function setFreeMealSlot(value) { appState.today.freeMealSlot = value; saveAppState(); }
+        function renderTreats() {
+            const list = appState.today.treats || [];
+            const box = document.getElementById('treats-list');
+            if (!box) return;
+            box.innerHTML = list.map((x,i) => `<div class="flex items-center justify-between gap-2 rounded-xl border border-rose-100 bg-white px-3 py-2"><span>${x.name}${x.estimated?' (stima)':''} · ${x.kcal} kcal</span><button type="button" onclick="removeTreatItem(${i})" class="font-bold text-rose-500">×</button></div>`).join('') || '<p class="text-rose-700">Nessuna voce aggiunta.</p>';
+            document.getElementById('treats-total').textContent = list.reduce((sum,x)=>sum+(Number(x.kcal)||0),0);
+        }
+        function addTreatItem() {
+            const kind=document.getElementById('treat-kind').value;
+            const description=document.getElementById('treat-name').value.trim();
+            const entered=parseFloat(document.getElementById('treat-kcal').value);
+            const estimates={'Pizza intera':850,'Trancio di pizza':300,'Sushi / piatto misto':700,'Portata al ristorante':550,'Birra piccola':100,'Birra media':180,'Birra grande':250,'Vino / calice':120,'Dolce':350,'Altro':500};
+            const estimated=!(Number.isFinite(entered)&&entered>0);
+            const kcal=estimated?estimates[kind]:Math.round(entered);
+            appState.today.treats=appState.today.treats||[];
+            appState.today.treats.push({id:'t_'+Date.now(),name:`${kind}${description?' — '+description:''}`,kcal,estimated});
+            document.getElementById('treat-name').value='';document.getElementById('treat-kcal').value='';
+            saveAppState();renderTodayTab();showToast('Voce aggiunta agli sgarri', '🍽️');
+        }
+        function removeTreatItem(index){appState.today.treats.splice(index,1);saveAppState();renderTodayTab();}
 
         function removeMealItem(mealKey, index) {
             appState.today.meals[mealKey].splice(index, 1);
@@ -1855,6 +1977,36 @@
             saveAppState();
             renderTodayTab();
         }
+
+        function renderMovementLog() {
+            const box = document.getElementById('movement-log');
+            if (!box) return;
+            box.innerHTML = (appState.today.movements || []).map((m, i) => {
+                if (typeof m === 'string') return `<div class="rounded-lg bg-stone-50 px-3 py-2">${m}</div>`;
+                return `<div class="flex items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2"><span>${m.activity} · ${m.minutes} min · ${m.kcal} kcal${m.estimated ? ' (stima)' : ' (smartwatch)'}</span><button type="button" onclick="removeMovementEntry(${i})" class="font-bold text-stone-400">×</button></div>`;
+            }).join('');
+        }
+
+        function addMovementEntry() {
+            const kind = document.getElementById('movement-kind').value;
+            const custom = document.getElementById('movement-custom').value.trim();
+            const minutes = parseInt(document.getElementById('movement-minutes').value, 10);
+            if (!minutes || minutes < 1) { showToast('Inserisci la durata in minuti', '⚠️'); return; }
+            const weight = Number(appState.profile.currentWeight) || 70;
+            const kcalField = parseFloat(document.getElementById('movement-kcal').value);
+            const met = {'Camminata lenta':2.8,'Camminata veloce':4.3,'Camminata all’aperto':3.5,'Tapis roulant':4.5,'Pesetti / bottiglie':3.5,'Pesi / palestra':5,'Bicicletta':5.8,'Trekking':6,'Yoga':2.5,'Faccende domestiche':3.3,'Altro':3}[kind] || 3;
+            const estimated = !Number.isFinite(kcalField) || kcalField <= 0;
+            const kcal = estimated ? Math.round(met * weight * minutes / 60) : Math.round(kcalField);
+            appState.today.movements.push({activity: kind === 'Altro' ? (custom || 'Attività libera') : kind + (custom ? ' — ' + custom : ''), minutes, kcal, estimated});
+            saveAppState();
+            document.getElementById('movement-minutes').value = '';
+            document.getElementById('movement-kcal').value = '';
+            document.getElementById('movement-custom').value = '';
+            renderTodayTab();
+            showToast(estimated ? 'Attività registrata con calorie stimate' : 'Attività registrata con calorie smartwatch', '👟');
+        }
+
+        function removeMovementEntry(index) { appState.today.movements.splice(index, 1); saveAppState(); renderTodayTab(); }
 
         function updateWellness() {
             appState.today.hunger = parseInt(document.getElementById('hunger-slider').value) || 5;
@@ -1936,21 +2088,11 @@
                 'Pesce & Mare': '🐟',
                 'Formaggi, Latticini & Uova': '🧀',
                 'Frutta Fresca & Secca': '🍎',
-                'Condimenti & Dolci': '🫒'
+                'Condimenti & Dolci': '🫒',
+                'Spezie & Erbe': '🌿'
             };
             const bar = document.getElementById('food-categories-bar');
-            bar.innerHTML = cats.map(c => {
-                const active = c === activeFoodCategory;
-                const icon = catIcons[c] || '🍽️';
-                const count = c === 'Tutti' ? foods.length : foods.filter(f => f.cat === c).length;
-                return `<button type="button" onclick="setFoodCategory('${c.replace(/'/g, "\\'")}')" class="w-full p-2.5 rounded-2xl text-left text-xs font-bold border transition flex items-center justify-between gap-1.5 leading-snug ${active ? 'bg-sage-600 text-white border-sage-600 shadow-2xs' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                        <span class="text-sm shrink-0">${icon}</span>
-                        <span class="break-words">${c}</span>
-                    </span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${active ? 'bg-sage-700 text-sage-100' : 'bg-white text-stone-500 border border-stone-200'}">${count}</span>
-                </button>`;
-            }).join('');
+            bar.innerHTML = `<select aria-label="Categoria alimenti" onchange="setFoodCategory(this.value)" class="w-full rounded-2xl border border-stone-300 bg-white px-3.5 py-3 text-sm font-bold text-stone-800">${cats.map(c => `<option value="${c}" ${c===activeFoodCategory?'selected':''}>${catIcons[c]||'🍽️'} ${c} (${c==='Tutti'?foods.length:foods.filter(f=>f.cat===c).length})</option>`).join('')}</select>`;
         }
 
         function setFoodCategory(cat) {
@@ -1995,11 +2137,17 @@
         }
 
         function toggleCustomFoodForm() {
-            document.getElementById('custom-food-form').classList.toggle('hidden');
+            const form=document.getElementById('custom-food-form');
+            const closing=!form.classList.contains('hidden');
+            form.classList.toggle('hidden');
+            if(closing) pendingMealKey=null;
         }
 
         function saveCustomFood() {
             const name = document.getElementById('cf-name').value.trim();
+            const addToMeal = pendingMealKey;
+            const brand = document.getElementById('cf-brand').value.trim();
+            const grams = Math.max(1, parseFloat(document.getElementById('cf-grams').value) || 100);
             const kcal = parseFloat(document.getElementById('cf-kcal').value);
             const p = parseFloat(document.getElementById('cf-p').value) || 0;
             const c = parseFloat(document.getElementById('cf-c').value) || 0;
@@ -2010,18 +2158,26 @@
                 return;
             }
 
-            appState.customFoods.unshift({
+            const food = {
                 id: 'cf_' + Date.now(),
-                name: name,
+                name: brand ? `${name} — ${brand}` : name,
                 cat: 'I Miei Cibi',
                 kcal: Math.round(kcal),
                 p: p,
                 c: c,
                 f: f,
                 tags: []
-            });
+            };
+            appState.customFoods.unshift(food);
+            if (addToMeal && appState.today.meals[addToMeal]) {
+                const ratio = grams / 100;
+                appState.today.meals[addToMeal].push({id:'custom_'+Date.now(),name:`${food.name} (${grams}g)`,kcal:Math.round(food.kcal*ratio),p:food.p*ratio,c:food.c*ratio,f:food.f*ratio});
+                pendingMealKey = null;
+            }
             saveAppState();
             document.getElementById('cf-name').value = '';
+            document.getElementById('cf-brand').value = '';
+            document.getElementById('cf-grams').value = '100';
             document.getElementById('cf-kcal').value = '';
             document.getElementById('cf-p').value = '';
             document.getElementById('cf-c').value = '';
@@ -2029,7 +2185,23 @@
             toggleCustomFoodForm();
             activeFoodCategory = 'Tutti';
             renderFoodList();
+            renderTodayTab();
+            if (addToMeal) switchTab('oggi');
             showToast('Alimento salvato nel tuo archivio offline!', '🍎');
+        }
+
+        function openMealFoodArchive(mealKey, addNew=false) {
+            pendingMealKey = mealKey;
+            const typedName = document.getElementById(`meal-food-${mealKey}`)?.value?.trim() || '';
+            switchTab('cibi');
+            document.getElementById('food-search-input').value = '';
+            activeFoodCategory = 'Tutti';
+            renderFoodList();
+            if (addNew) {
+                document.getElementById('custom-food-form').classList.remove('hidden');
+                if (typedName) document.getElementById('cf-name').value = typedName;
+            }
+            else showToast(`Cerca un alimento e scegli la quantità per ${mealKey}`, '🔎');
         }
 
         // Modale Calcolo Grammi
@@ -2045,6 +2217,9 @@
             document.getElementById('modal-food-health-note').innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full ${light.color} mr-1.5"></span><strong>${light.label}:</strong> ${light.note}`;
 
             document.getElementById('modal-grams-input').value = 100;
+            const quickAdd = document.getElementById('add-food-to-pending-meal');
+            if (pendingMealKey) { quickAdd.textContent = `Aggiungi a ${pendingMealKey}`; quickAdd.classList.remove('hidden'); }
+            else quickAdd.classList.add('hidden');
             updateModalGramsPreview();
             document.getElementById('food-gram-modal').classList.remove('hidden');
         }
@@ -2096,6 +2271,7 @@
 
             saveAppState();
             closeFoodGramModal();
+            pendingMealKey = null;
             renderTodayTab();
             switchTab('oggi');
             showToast(`Aggiunti ${g}g a ${mealKey} (${kcal} kcal)`, '✅');
@@ -2106,10 +2282,11 @@
         // ---------------------------------------------------------
         function renderMenuTab() {
             const h = appState.profile.health || ['nessuna'];
-            const useSheko = appState.profile.useSheko;
             const target = appState.profile.targetKcal;
+            const aiMenuPrompt = document.getElementById('ai-menu-prompt');
+            if (aiMenuPrompt) aiMenuPrompt.value = buildMenuPromptText();
 
-            document.getElementById('menu-profile-tag').textContent = `Target ${target} kcal • ${useSheko ? 'Con Sheko' : 'Alimentazione Classica'}`;
+            document.getElementById('menu-profile-tag').textContent = `Target indicativo ${target} kcal`;
             document.getElementById('menu-advice-intro').textContent =
                 `Esempio di giornata tipo calibrata intorno alle ${target} kcal e adattata alle tue preferenze. Ricorda che l'app è un supporto pratico e non sostituisce il parere del medico o nutrizionista.`;
 
@@ -2130,6 +2307,9 @@
             if (h.includes('glutine')) {
                 rulesHtml.push('🌾 <strong>Senza Glutine:</strong> Scegli riso basmati/integrale, quinoa, patate, legumi e pasta certificata gluten-free.');
             }
+            if (h.includes('altro')) {
+                rulesHtml.push(`📝 <strong>Altra patologia o esigenza indicata:</strong> ${appState.profile.otherHealth || 'dettaglio non specificato'}. I suggerimenti generali non sostituiscono indicazioni personalizzate del professionista che ti segue.`);
+            }
             if (rulesHtml.length === 0) {
                 rulesHtml.push('✅ <strong>Equilibrio Mediterraneo:</strong> Componi sempre il piatto con metà verdure, un quarto proteine magre (pollo, pesce, uova, legumi) e un quarto carboidrati complessi, condendo con 1-2 cucchiaini di olio EVO.');
             }
@@ -2141,13 +2321,9 @@
             const isDiabetic = h.includes('diabete');
             const isChol = h.includes('colesterolo');
 
-            const colazioneMenu = useSheko
-                ? (isLactoseFree
-                    ? '1 Frullato Sheko preparato con 275 ml di latte senza lattosio (o latte di soia 275ml + 27g polvere) ≈ 203-216 kcal'
-                    : '1 Frullato Sheko preparato con 275 ml di latte parzialmente scremato + 18g polvere (203 kcal) + 1 caffè senza zucchero')
-                : (isDiabetic
-                    ? '150g Yogurt greco 0% (o senza lattosio) + 30g fiocchi d\'avena + 3 noci (≈ 260 kcal)'
-                    : '200ml latte (o bevanda vegetale) + 4 fette biscottate integrali con velo di marmellata senza zuccheri (≈ 265 kcal)');
+            const colazioneMenu = isDiabetic
+                ? 'Yogurt bianco o alternativa gradita + fiocchi d’avena e frutta secca (porzioni da adattare alle tue abitudini)'
+                : (isLactoseFree ? 'Bevanda senza lattosio o vegetale + pane/cereali e un frutto, secondo le tue preferenze' : 'Latte, yogurt o bevanda vegetale + pane/cereali e frutta, secondo le tue preferenze');
 
             const spuntinoMenu = isDiabetic
                 ? '1 mela piccola con buccia oppure 10 mandorle (≈ 85 kcal)'
@@ -2159,15 +2335,13 @@
 
             const pranzoMenu = `${primoCarb} con zucchine e pomodorini + ${isChol ? '120g filetti di merluzzo o tonno al naturale' : '110g petto di pollo alla piastra'} + 1 cucchiaino olio EVO (≈ 460 kcal)`;
 
-            const cenaMenu = useSheko
-                ? `1 Frullato Sheko (≈ 205 kcal) + un abbondante piatto di verdure grigliate o finocchi crudi conditi con 1 cucchiaino di olio EVO e limone (≈ 310 kcal)`
-                : `${isChol ? '150g Salmone o Orata al forno' : '2 Uova strapazzate / 150g Tacchino o Ricotta magra'} + insalata mista abbondante + ${isGlutenFree ? '40g pane senza glutine' : '40g pane integrale o di segale'} + 1 cucchiaino olio EVO (≈ 440 kcal)`;
+            const cenaMenu = `${isChol ? 'Pesce al forno o legumi' : 'Uova, pollo, tacchino o legumi'} + verdure a scelta + ${isGlutenFree ? 'pane o cereali senza glutine' : 'pane o cereali a scelta'}; quantità da adattare al tuo piano e alla tua fame.`;
 
             const cards = [
-                { title: '🌅 Colazione', text: colazioneMenu },
-                { title: '🍏 Spuntino Mattina / Pomeriggio', text: spuntinoMenu },
-                { title: '☀️ Pranzo Bilanciato', text: pranzoMenu },
-                { title: '🌙 Cena Leggera & Saziante', text: cenaMenu }
+                { title: '🌅 Spunti per la colazione', text: colazioneMenu },
+                { title: '🍏 Spunti per lo spuntino', text: spuntinoMenu },
+                { title: '☀️ Spunti per il pranzo', text: pranzoMenu },
+                { title: '🌙 Spunti per la cena', text: cenaMenu }
             ];
 
             document.getElementById('suggested-menu-cards').innerHTML = cards.map(c => `
@@ -2177,24 +2351,21 @@
                 </div>
             `).join('');
 
-            // Lista della spesa consigliata
-            const shoppingItems = [
-                '🥦 Zucchine, finocchi, insalata, broccoli',
-                '🍗 Petto di pollo, fesa di tacchino, merluzzo',
-                isChol ? '🐟 Salmone fresco e sgombro (Omega 3)' : '🥚 Uova fresche e bresaola magra',
-                isLactoseFree ? '🥛 Latte senza lattosio o bevanda di soia/mandorla' : '🥣 Yogurt greco 0% / Skyr / Kefir',
-                isGlutenFree ? '🍚 Riso Basmati, quinoa e pasta senza glutine' : '🍝 Pasta integrale, farro e pane di segale',
-                '🫒 Olio Extra Vergine d\'Oliva e mandorle/noci',
-                '🍎 Mele, frutti di bosco, agrumi',
-                useSheko ? '🥤 Barattolo polvere Sheko del gusto preferito' : '🫘 Ceci e lenticchie già lessati in vetro'
-            ];
-
-            document.getElementById('shopping-list-container').innerHTML = shoppingItems.map(item => `
-                <div class="bg-stone-50 px-3 py-2 rounded-xl border border-stone-200/60 text-stone-700 font-medium">
-                    ${item}
-                </div>
-            `).join('');
+            renderShoppingList();
         }
+
+        function renderShoppingList() {
+            const box=document.getElementById('shopping-list-container'); if(!box)return;
+            appState.shoppingList=appState.shoppingList||[];
+            box.innerHTML=appState.shoppingList.map((x,i)=>`<div class="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2"><span>${x}</span><button type="button" onclick="removeShoppingItem(${i})" class="font-bold text-stone-400">×</button></div>`).join('')||'<p class="text-stone-400 italic">La tua lista è vuota.</p>';
+        }
+        function addShoppingItem() {
+            const input=document.getElementById('shopping-item-input'), item=input.value.trim(); if(!item)return;
+            appState.shoppingList=appState.shoppingList||[]; appState.shoppingList.push(item); input.value=''; saveAppState(); renderShoppingList();
+        }
+        function removeShoppingItem(i){appState.shoppingList.splice(i,1);saveAppState();renderShoppingList()}
+        function copyShoppingList(){const text=(appState.shoppingList||[]).join('\n');if(!text){showToast('La lista è vuota','ℹ️');return}copyTextToClipboard(text,'Lista della spesa copiata')}
+        function downloadShoppingList(){const text=(appState.shoppingList||[]).join('\n');if(!text){showToast('La lista è vuota','ℹ️');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='lista-della-spesa.txt';a.click();URL.revokeObjectURL(a.href)}
 
         // ---------------------------------------------------------
         // 14. SCHEDA 4: PESO, STALLI E CENTIMETRI
@@ -2220,6 +2391,8 @@
                 banner.textContent = `💪 Ogni percorso ha alti e bassi: riparti con calma, hai tutto per farcela!`;
             }
 
+            renderWeightChart();
+
             // Storico pesate
             const histList = document.getElementById('weight-history-list');
             histList.innerHTML = appState.weightHistory.slice().reverse().slice(0, 6).map(entry => `
@@ -2240,10 +2413,21 @@
                 mList.innerHTML = appState.measurementsHistory.slice().reverse().slice(0, 4).map(m => `
                     <div class="bg-stone-50 px-3 py-2 rounded-xl border border-stone-100 text-xs flex flex-wrap justify-between gap-2">
                         <span class="text-stone-500 font-medium">📅 ${m.date}</span>
-                        <span class="font-bold text-stone-800">Vita: ${m.vita}cm • Pancia: ${m.pancia}cm • Fianchi: ${m.fianchi}cm</span>
+                        <span class="font-bold text-stone-800">${Object.entries({seno:'Seno',giroseno:'Giro seno',stomaco:'Stomaco',vita:'Girovita',pancia:'Pancia',fianchi:'Fianchi',gambaDx:'Gamba destra',gambaSx:'Gamba sinistra',braccioDx:'Braccio destro',braccioSx:'Braccio sinistro',cosciaDx:'Coscia destra',cosciaSx:'Coscia sinistra'}).filter(([k])=>m[k]!==null&&m[k]!==undefined&&m[k]!=='--').map(([k,n])=>`${n}: ${m[k]} cm`).join(' • ')}</span>
                     </div>
                 `).join('');
             }
+        }
+
+        function renderWeightChart() {
+            const svg = document.getElementById('weight-chart');
+            const points = (appState.weightHistory || []).slice(-10);
+            if (!points.length) { svg.innerHTML = '<text x="180" y="76" text-anchor="middle" fill="#78716c" font-size="12">Registra il primo peso per vedere il grafico</text>'; return; }
+            const values = points.map(p => Number(p.weight));
+            const min = Math.min(...values) - 1, max = Math.max(...values) + 1, span = Math.max(1, max - min);
+            const coords = points.map((p,i) => ({x: points.length===1 ? 180 : 28 + i*304/(points.length-1), y: 118 - ((Number(p.weight)-min)/span)*90, p}));
+            const line = coords.map(p=>`${p.x},${p.y}`).join(' ');
+            svg.innerHTML = `<line x1="24" y1="120" x2="336" y2="120" stroke="#e7e5e4"/><line x1="24" y1="28" x2="24" y2="120" stroke="#e7e5e4"/><polyline points="${line}" fill="none" stroke="#2e7d5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${coords.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#2e7d5b"/><text x="${p.x}" y="${p.y-9}" text-anchor="middle" fill="#44403c" font-size="10">${p.p.weight}</text>`).join('')}${coords.map((p,i)=>i===0||i===coords.length-1?`<text x="${p.x}" y="142" text-anchor="middle" fill="#78716c" font-size="9">${String(p.p.date).slice(0,5)}</text>`:'').join('')}`;
         }
 
         function logNewWeight() {
@@ -2270,6 +2454,7 @@
             saveAppState();
             document.getElementById('new-weight-input').value = '';
             renderWeightTab();
+            renderTodayTab();
             showToast(`Peso aggiornato a ${val} kg!`, '⚖️');
         }
 
@@ -2303,24 +2488,19 @@
             const list = COACH_MESSAGES[mood] || COACH_MESSAGES.ok;
             const msg = list[appState.coach.quoteIndex % list.length];
             document.getElementById('coach-message-box').innerHTML = msg;
+            const todayQuote = document.getElementById('coach-message-today');
+            if (todayQuote) todayQuote.innerHTML = msg;
         }
 
         function saveMeasurements() {
-            const vita = parseFloat(document.getElementById('cm-vita').value);
-            const pancia = parseFloat(document.getElementById('cm-pancia').value);
-            const fianchi = parseFloat(document.getElementById('cm-fianchi').value);
-
-            if (isNaN(vita) && isNaN(pancia) && isNaN(fianchi)) {
+            const fields = {seno:'cm-seno',giroseno:'cm-giroseno',stomaco:'cm-stomaco',vita:'cm-vita',pancia:'cm-pancia',fianchi:'cm-fianchi',gambaDx:'cm-gamba-dx',gambaSx:'cm-gamba-sx',braccioDx:'cm-braccio-dx',braccioSx:'cm-braccio-sx',cosciaDx:'cm-coscia-dx',cosciaSx:'cm-coscia-sx'};
+            const entry = {date:new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})};
+            Object.entries(fields).forEach(([key,id])=>{const v=parseFloat(document.getElementById(id).value);entry[key]=Number.isFinite(v)?v:null;});
+            if (!Object.keys(fields).some(k=>entry[k]!==null)) {
                 showToast('Inserisci almeno una misura in centimetri!', '⚠️');
                 return;
             }
-
-            appState.measurementsHistory.push({
-                date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-                vita: isNaN(vita) ? '--' : vita,
-                pancia: isNaN(pancia) ? '--' : pancia,
-                fianchi: isNaN(fianchi) ? '--' : fianchi
-            });
+            appState.measurementsHistory.push(entry);
             saveAppState();
             renderWeightTab();
             showToast('Misure in centimetri salvate!', '📏');
@@ -2333,17 +2513,21 @@
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.focus();
             textarea.select();
+            let copied = false;
             try {
-                document.execCommand('copy');
-                showToast(successMessage, '📋');
+                copied = document.execCommand('copy');
             } catch (err) {
-                showToast('Seleziona e copia il testo nel riquadro qui sotto', 'ℹ️');
+                copied = false;
             }
             document.body.removeChild(textarea);
+            if (copied) showToast(successMessage, '📋');
+            else showToast('Copia automatica non riuscita. Il prompt è nel riquadro: selezionalo e copialo prima di inviare.', 'ℹ️');
+            return copied;
         }
 
         function buildDiaryPromptText() {
@@ -2355,7 +2539,8 @@
                 diabete: 'Diabete / Glicemia alta',
                 colesterolo: 'Colesterolo alto',
                 lattosio: 'Intolleranza al lattosio',
-                glutine: 'Celiachia / Sensibilità al glutine'
+                glutine: 'Celiachia / Sensibilità al glutine',
+                altro: appState.profile.otherHealth ? `Altra patologia o esigenza: ${appState.profile.otherHealth}` : 'Altra patologia o esigenza (dettaglio non inserito)'
             };
             const healthStr = p.health.map(h => healthMap[h] || h).join(', ');
 
@@ -2365,19 +2550,23 @@
 
             let totalKcal = 0;
             Object.values(t.meals).forEach(arr => arr.forEach(i => totalKcal += i.kcal));
+            const treatLines = (t.treats||[]).map(x=>`${x.name} (${x.kcal} kcal, stima${x.estimated?' approssimativa':''})`).join('; ') || 'Nessuna voce';
+            (t.treats||[]).forEach(x=>totalKcal += Number(x.kcal)||0);
 
             const shekoNote = p.useSheko
-                ? `\nPERCORSO SHEKO ATTIVO (Polvere = 412 kcal/100g. Dosi ufficiali: Latte PS/Senza lattosio 275ml+18g; Mandorla/Riso/Cocco 275ml+36g; Soia 275ml+27g; Avena 350ml+25g; Yogurt magro/Skyr/Kefir 200g+18g).`
+                ? `\nPERCORSO SHEKO ATTIVO. La ricetta e la bevanda selezionata sono riportate nel Diario; collagene 15g = 56 kcal, fibre 10g = 22,3 kcal se aggiunti. Non suggerire l'assunzione di ingredienti non indicati nel diario.`
                 : `\nPERCORSO: Alimentazione tradizionale / bilanciata (senza pasti sostitutivi).`;
 
             return `AGISCI COME IL MIO DIARIO ALIMENTARE PERSONALE EVOLUTO (STILE EMPATICO, UMANO, NON GIUDICANTE).
-Regole fondamentali: Non consigliare mai di saltare pasti, mai scendere sotto ${p.sex === 'F' ? '1100' : '1300'} kcal, non consigliare di pesarsi tutti i giorni. Se c'è uno stallo della bilancia, rassicura spiegando l'assestamento fisiologico ('il peso si fissa') e valuta micro-aggiustamenti sostenibili.
+Regole fondamentali: Non consigliare mai di saltare pasti o di scendere sotto il limite indicativo impostato nel diario (${p.sex === 'F' ? '1300' : '1500'} kcal) senza confronto con un professionista; non consigliare di pesarsi tutti i giorni. Se c'è uno stallo della bilancia, rassicura senza attribuire cause certe e valuta abitudini sostenibili.
 ${shekoNote}
 
 DATI PROFILO:
 - Sesso: ${p.sex} | Età: ${p.age} anni | Altezza: ${p.height} cm
+- Sonno medio: ${p.sleepHours || 'non inserito'} ore per notte
 - Peso partenza: ${p.startWeight} kg | Peso attuale: ${p.currentWeight} kg | Obiettivo: ${p.goalWeight} kg
 - Target calorico giornaliero: ${p.targetKcal} kcal (Fabbisogno stimato: ${p.tdee} kcal)
+- Basale stimato: ${p.bmr || 'da calcolare'} kcal | BMI: ${p.bmi || 'da calcolare'} | Range indicativo: ${p.targetMinKcal || '—'}-${p.targetMaxKcal || '—'} kcal
 - Esigenze salute: ${healthStr}
 
 REGISTRAZIONE DI OGGI (${t.dateStr}):
@@ -2385,9 +2574,10 @@ REGISTRAZIONE DI OGGI (${t.dateStr}):
 - Pranzo: ${formatMeal(t.meals.pranzo)}
 - Spuntino: ${formatMeal(t.meals.spuntino)}
 - Cena: ${formatMeal(t.meals.cena)}
+- Sgarri / ristorante, registrati separatamente: ${treatLines}
 - Totale Calorie Assunte Oggi: ${totalKcal} kcal su ${p.targetKcal} kcal
 - Acqua bevuta: ${(t.waterGlasses * 0.25).toFixed(2)} Litri (${t.waterGlasses} bicchieri)
-- Movimento fatto oggi: ${t.movements.length > 0 ? t.movements.join(', ') : 'Nessuno registrato'}
+- Movimento fatto oggi: ${t.movements.length > 0 ? t.movements.map(m => typeof m === 'string' ? m : `${m.activity} (${m.minutes} min, ${m.kcal} kcal${m.estimated ? ' stimate' : ' da smartwatch'})`).join(', ') : 'Nessuno registrato'}
 - Fame percepita (0-10): ${t.hunger} | Voglia di dolce: ${t.sweetCraving ? 'Sì' : 'No'} | Stanchezza: ${t.tiredness ? 'Sì' : 'No'}
 - Note personali: ${t.notes || 'Nessuna'}
 
@@ -2395,16 +2585,59 @@ Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea co
         }
 
         function updateAIPreview() {
-            document.getElementById('ai-prompt-preview').value = buildDiaryPromptText();
+            document.getElementById('ai-diary-prompt').value = buildDiaryPromptText();
+            document.getElementById('ai-photo-prompt').value = buildPhotoPromptText();
+            document.getElementById('ai-wellness-prompt').value = buildWellnessPromptText();
+        }
+
+        const AI_URLS = {chatgpt:'https://chatgpt.com/',gemini:'https://gemini.google.com/',copilot:'https://copilot.microsoft.com/',perplexity:'https://www.perplexity.ai/',claude:'https://claude.ai/',meta:'https://www.meta.ai/'};
+        function saveAIProvider() {
+            const provider = document.getElementById('ai-provider-select').value;
+            document.getElementById('ai-custom-url').classList.toggle('hidden', provider !== 'custom');
+            localStorage.setItem('diario-ai-provider', provider);
+            const customUrl = document.getElementById('ai-custom-url');
+            if (customUrl) customUrl.oninput = () => localStorage.setItem('diario-ai-custom-url', customUrl.value);
+        }
+        function openChosenAI() {
+            const provider = document.getElementById('ai-provider-select').value;
+            const custom = document.getElementById('ai-custom-url').value.trim() || localStorage.getItem('diario-ai-custom-url') || '';
+            const url = provider === 'custom' ? custom : AI_URLS[provider];
+            if (url && /^https:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
+            else if (provider === 'custom') showToast('Inserisci un indirizzo https valido per l’altra IA', '⚠️');
+        }
+        function copyPromptToClipboard(text, previewId, label) {
+            const field = document.getElementById(previewId);
+            if (field) field.value = text;
+            copyTextToClipboard(text, `${label} copiato. Ora premi “Apri IA scelta”.`);
         }
 
         function copyDiaryForAI() {
-            const text = buildDiaryPromptText();
-            document.getElementById('ai-prompt-preview').value = text;
-            copyTextToClipboard(text, 'Diario copiato! Ora apri Gemini, ChatGPT o Copilot e fai Incolla.');
+            copyPromptToClipboard(buildDiaryPromptText(), 'ai-diary-prompt', 'Prompt diario');
         }
 
-        function copyPhotoPromptForAI() {
+        function buildWellnessPromptText() {
+            const p = appState.profile, t = appState.today;
+            const movement = (t.movements||[]).map(m=>typeof m==='string'?m:`${m.activity} per ${m.minutes} minuti${m.kcal?`, ${m.kcal} kcal`:''}`).join('; ')||'nessuna attività registrata';
+            const text = `Vorrei un consiglio empatico, non giudicante e prudente. Fame percepita: ${t.hunger}/10. Voglia di dolce: ${t.sweetCraving?'sì':'no'}. Stanchezza: ${t.tiredness?'sì':'no'}. Ho dormito in media ${p.sleepHours||'non indicato'} ore. Attività registrata oggi: ${movement}. Range diario: ${p.targetMinKcal||'—'}-${p.targetMaxKcal||'—'} kcal; calorie registrate oggi: ${Object.values(t.meals).flat().reduce((a,x)=>a+(Number(x.kcal)||0),0)+(t.treats||[]).reduce((a,x)=>a+(Number(x.kcal)||0),0)}. Aiutami a considerare con delicatezza se possono incidere poco sonno, pasti insufficienti rispetto al range, stress o molto movimento, senza presumere la causa e senza fare diagnosi. Suggerisci cose semplici (riposo, pasti regolari, controllare il diario) e non consigliare di mangiare meno o saltare pasti. Se la stanchezza persiste, suggerisci di parlarne con un professionista sanitario. Se mi sento in stallo, incoraggiami a osservare l’andamento senza colpevolizzarmi.\n\n${buildDiaryPromptText()}`;
+            return text;
+        }
+
+        function copyWellnessPromptForAI() {
+            copyPromptToClipboard(buildWellnessPromptText(), 'ai-wellness-prompt', 'Prompt per fame, stanchezza o stallo');
+        }
+
+        function buildMenuPromptText() {
+            const total = Object.values(appState.today.meals).flat().reduce((sum, item) => sum + (Number(item.kcal) || 0), 0);
+            const remaining = Math.max(0, Number(appState.profile.targetKcal) - total);
+            const text = `In base al mio diario di oggi (${total} kcal registrate; circa ${remaining} kcal per arrivare al mio target indicativo di ${appState.profile.targetKcal} kcal), suggeriscimi 2-3 idee semplici per completare la giornata. Considera quello che ho già mangiato, chiedimi eventuali preferenze o ingredienti disponibili e non presentare il target come prescrizione medica.\n\n${buildDiaryPromptText()}`;
+            return text;
+        }
+
+        function copyMenuPromptForAI() {
+            copyPromptToClipboard(buildMenuPromptText(), 'ai-menu-prompt', 'Prompt idee pasto');
+        }
+
+        function buildPhotoPromptText() {
             const p = appState.profile;
             const healthMap = {
                 nessuna: 'nessuna problematica particolare',
@@ -2412,7 +2645,8 @@ Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea co
                 diabete: 'diabete / controllo glicemia',
                 colesterolo: 'colesterolo alto',
                 lattosio: 'intolleranza al lattosio',
-                glutine: 'celiachia / senza glutine'
+                glutine: 'celiachia / senza glutine',
+                altro: p.otherHealth ? `altra patologia o esigenza: ${p.otherHealth}` : 'altra patologia o esigenza (dettaglio non inserito)'
             };
             const healthStr = p.health.map(h => healthMap[h] || h).join(', ');
             const photoText = `Analizza la foto del piatto che ti allego:
@@ -2421,8 +2655,11 @@ Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea co
 3. Calcola le calorie totali approssimative e i macronutrienti (Proteine, Carboidrati, Grassi).
 4. Dimmi se questo pasto è adatto al mio percorso (Target ${p.targetKcal} kcal/giorno, profilo: ${healthStr}) e dammi un eventuale suggerimento semplice per bilanciarlo al meglio.`;
 
-            document.getElementById('ai-prompt-preview').value = photoText;
-            copyTextToClipboard(photoText, 'Domanda foto copiata! Apri la tua IA, allega la foto, incolla e invia.');
+            return photoText;
+        }
+
+        function copyPhotoPromptForAI() {
+            copyPromptToClipboard(buildPhotoPromptText(), 'ai-photo-prompt', 'Prompt per la foto del piatto');
         }
 
         function copyBackupData() {
@@ -2430,7 +2667,7 @@ Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea co
 Profilo: ${appState.profile.sex}, ${appState.profile.age} anni, ${appState.profile.height} cm | Target: ${appState.profile.targetKcal} kcal | Sheko: ${appState.profile.useSheko ? 'Sì' : 'No'}
 Peso Partenza: ${appState.profile.startWeight} kg | Peso Attuale: ${appState.profile.currentWeight} kg | Obiettivo: ${appState.profile.goalWeight} kg
 Storico Pesate: ${appState.weightHistory.map(w => `${w.date}: ${w.weight}kg`).join(' | ')}
-Storico Centimetri: ${appState.measurementsHistory.map(m => `${m.date} (V:${m.vita}, P:${m.pancia}, F:${m.fianchi})`).join(' | ')}`;
+Storico Centimetri: ${appState.measurementsHistory.map(m => `${m.date} ${Object.entries(m).filter(([k,v])=>k!=='date'&&v!==null&&v!=='--').map(([k,v])=>`${k}:${v}cm`).join(', ')}`).join(' | ')}`;
             copyTextToClipboard(backup, 'Copia di sicurezza copiata! Incollala su WhatsApp o nelle Note.');
         }
 
@@ -2456,6 +2693,10 @@ Storico Centimetri: ${appState.measurementsHistory.map(m => `${m.date} (V:${m.vi
                 renderHealthConditionButtons();
             }
             refreshAllUI();
+            const savedAI = localStorage.getItem('diario-ai-provider');
+            if (savedAI && document.getElementById('ai-provider-select')) { document.getElementById('ai-provider-select').value = savedAI; saveAIProvider(); }
+            const customAI = localStorage.getItem('diario-ai-custom-url');
+            if (customAI && document.getElementById('ai-custom-url')) document.getElementById('ai-custom-url').value = customAI;
         };
     </script>
 </body>
