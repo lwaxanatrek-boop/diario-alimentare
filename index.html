@@ -278,6 +278,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="openSetupModal()" class="text-[11px] sm:text-xs font-bold bg-sage-600 hover:bg-sage-700 text-white px-2.5 py-1.5 rounded-xl shadow-xs">⚙️ Profilo</button>
                 <button type="button" onclick="switchTab('faq')" class="text-[11px] sm:text-xs font-semibold bg-amberwarm-50 hover:bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-200 px-2.5 py-1.5 rounded-xl">❔ FAQ</button>
+                <button type="button" onclick="switchTab('guida')" class="text-[11px] sm:text-xs font-semibold bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 px-2.5 py-1.5 rounded-xl">📖 GUIDA ALL’USO</button>
                 <button type="button" onclick="switchTab('ai-help')" class="text-[11px] sm:text-xs font-semibold bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-600 border border-terracotta-100 px-2.5 py-1.5 rounded-xl">🤖 Aiuto IA</button>
             </div>
         </div>
@@ -470,7 +471,7 @@
                 <div><h2 class="text-sm font-extrabold text-stone-800">➕ Collagene e fibre, anche separati</h2><p class="text-xs text-stone-600">Aggiungili al diario senza frullato: indica quantità e momento. Se risultano già nel frullato dello stesso pasto, il diario evita il doppio conteggio.</p></div>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="text-[11px] font-bold text-stone-600">Prodotto<select id="supplement-type" onchange="updateSupplementKcal()" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-xs"><option value="collagene">Collagene</option><option value="fibre">Fibre</option></select></label>
-                    <label class="text-[11px] font-bold text-stone-600">Momento<select id="supplement-meal" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-xs"><option value="colazione">Colazione</option><option value="pranzo">Pranzo</option><option value="spuntino">Spuntino</option><option value="cena">Cena</option></select></label>
+                    <label class="text-[11px] font-bold text-stone-600">Momento<select id="supplement-meal" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-xs"><option value="colazione">Colazione</option><option value="pranzo">Pranzo</option><option value="spuntino">Primo spuntino</option><option value="spuntino2">Secondo spuntino</option><option value="cena">Cena</option></select></label>
                 </div>
                 <div class="grid grid-cols-[1fr_auto] gap-2 items-end"><label class="text-[11px] font-bold text-stone-600">Quantità in grammi<input id="supplement-qty" type="number" min="0.1" step="0.1" value="15" oninput="updateSupplementKcal()" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm"></label><div class="rounded-xl bg-sage-50 border border-sage-200 px-3 py-2.5 text-xs font-extrabold text-sage-800"><span id="supplement-kcal-preview">56</span> kcal</div></div>
                 <button type="button" onclick="addStandaloneSupplement()" class="w-full rounded-xl bg-sage-600 px-4 py-3 text-xs font-extrabold text-white">Aggiungi collagene o fibre al diario</button>
@@ -500,7 +501,7 @@
                     <div class="grid grid-cols-[1fr_92px] gap-2"><label class="text-[11px] font-bold text-stone-600">Alimento<select id="snack-choice" onchange="updateSnackPreview()" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-xs"></select></label><label id="snack-quantity-label" class="text-[11px] font-bold text-stone-600">Quantità<input id="snack-quantity" type="number" min="1" step="1" value="5" oninput="updateSnackPreview()" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-sm"></label></div>
                     <div id="snack-preview" class="rounded-xl bg-white border border-sage-200 p-3 text-xs leading-relaxed" aria-live="polite"></div>
                     <div id="snack-suggestions" class="text-[11px] text-sage-800"></div>
-                    <button type="button" onclick="addSnackToDiary()" class="min-h-11 w-full rounded-xl bg-sage-700 px-4 py-2.5 text-sm font-bold text-white">Aggiungi allo spuntino di oggi</button>
+                    <label class="text-[11px] font-bold text-stone-600">Aggiungi a<select id="snack-meal-target" class="mt-1 w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2.5 text-xs"><option value="spuntino">Primo spuntino</option><option value="spuntino2">Secondo spuntino</option></select></label><button type="button" onclick="addSnackToDiary()" class="min-h-11 w-full rounded-xl bg-sage-700 px-4 py-2.5 text-sm font-bold text-white">Aggiungi spuntino</button>
                     <p class="text-[10px] text-stone-500">Ogni voce salva i valori registrati al momento dell’inserimento; modifiche successive al database non cambiano i pasti passati.</p>
                 </section>
 
@@ -986,7 +987,9 @@
 
         </section>
 
-        <section id="tab-faq" class="hidden space-y-4 fade-in">
+        <section id="tab-guida" class="hidden space-y-4 fade-in"><div class="card-soft p-5 space-y-4"><h2 class="text-lg font-extrabold text-stone-800">📖 Guida all’uso</h2><p class="text-xs leading-relaxed text-stone-600">Una guida rapida alle funzioni. I dati si salvano nel browser di questo dispositivo; usa il backup completo per trasferirli.</p><div class="rounded-2xl bg-sage-50 p-3 text-xs leading-relaxed"><h3 class="font-bold text-sage-800">1. Primo accesso e profilo</h3><p class="mt-1">Apri Profilo, scegli modalità Sheko o alimentazione libera, inserisci i dati e il peso iniziale. Il nome o nickname è facoltativo. Il peso di partenza viene preso dal primo valore inserito e le pesate successive aggiornano lo storico.</p></div><div class="rounded-2xl bg-white border border-stone-200 p-3 text-xs leading-relaxed"><h3 class="font-bold">2. Registra i pasti</h3><p class="mt-1">In Oggi scegli il pasto, cerca un alimento oppure apri Cibi 100g, inserisci la quantità e aggiungilo. I due spuntini sono separati. Puoi registrare acqua, movimento e pasti fuori/extra. I valori nutrizionali salvati nella voce restano quelli del momento della registrazione.</p></div><div class="rounded-2xl bg-white border border-stone-200 p-3 text-xs leading-relaxed"><h3 class="font-bold">3. Alimenti e frullati</h3><p class="mt-1">In Cibi 100g cerca nel database. Se manca un alimento, usa “Non è in elenco? Inseriscilo” per salvarlo tra i tuoi cibi. In modalità Sheko usa il calcolatore e la sezione ricette personalizzate per creare, modificare o aggiungere i tuoi frullati a un pasto.</p></div><div class="rounded-2xl bg-white border border-stone-200 p-3 text-xs leading-relaxed"><h3 class="font-bold">4. Storico alimentare</h3><p class="mt-1">In Oggi vai a Storico alimentare, seleziona la data e consulta voci e totali. Usa Modifica o Elimina sulla singola registrazione: il resto della giornata e gli altri giorni restano separati. Le giornate vengono conservate da quando questa versione registra lo storico.</p></div><div class="rounded-2xl bg-white border border-stone-200 p-3 text-xs leading-relaxed"><h3 class="font-bold">5. Peso, misure e obiettivi</h3><p class="mt-1">In Peso &amp; Stalli registra le pesate. Per le misure scegli una data, inserisci i valori e consulta il grafico e lo storico; puoi modificare o eliminare una rilevazione.</p></div><div class="rounded-2xl border border-coral-200 bg-coral-50 p-3 text-xs leading-relaxed"><h3 class="font-bold text-coral-700">6. Analizza una foto con un servizio IA esterno</h3><p class="mt-1">Il diario non analizza direttamente le immagini. In Aiuto IA apri “Prompt da copiare: foto del piatto”, premi Copia prompt e poi Apri IA scelta. Nella chat esterna incolla il testo e allega la foto con il pulsante +, graffetta o fotocamera.</p><p class="mt-1"><strong>Da computer:</strong> nella chat IA incolla il prompt, clicca l’icona per allegare e seleziona la foto dal computer. <strong>Da cellulare:</strong> tieni premuto nel campo di testo e scegli Incolla, poi usa +/graffetta/fotocamera per scegliere o scattare la foto. Invia prompt e immagine insieme. Segui le indicazioni del servizio IA scelto.</p></div><div class="rounded-2xl bg-amberwarm-50 p-3 text-xs leading-relaxed"><h3 class="font-bold text-amberwarm-700">7. Backup e trasferimento</h3><p class="mt-1">In Profilo/Dati personali scegli Crea backup completo e conserva il JSON. Sul nuovo dispositivo apri lo stesso diario, scegli Importa backup completo e seleziona quel file. Dopo l’avviso e la conferma, il backup sostituisce i dati presenti in quel browser e ripristina profilo, diario, storico e impostazioni. Crea un backup prima di importare se vuoi conservare lo stato locale.</p></div><div class="rounded-2xl bg-white border border-stone-200 p-3 text-xs leading-relaxed"><h3 class="font-bold">8. Prompt per il diario</h3><p class="mt-1">In Aiuto IA puoi copiare il riepilogo della giornata o altri prompt, aprire il servizio selezionato e inviare il testo. Il diario non invia automaticamente dati al servizio: sei tu a copiare e inviare.</p></div></div></section>
+
+<section id="tab-faq" class="hidden space-y-4 fade-in">
             <div class="card-soft p-5 space-y-3">
                 <h2 class="text-lg font-extrabold text-stone-800">❔ Domande frequenti</h2>
                 <details class="rounded-2xl bg-sage-50 p-3"><summary class="cursor-pointer text-sm font-bold text-sage-800">Dove vengono salvati i dati del diario?</summary><p class="mt-2 text-xs leading-relaxed text-stone-700">I dati vengono salvati nella memoria del browser utilizzato sul dispositivo. Non vengono automaticamente salvati online attraverso il semplice utilizzo del link.</p></details>
@@ -1022,6 +1025,7 @@
         </section>
 
     </main>
+    <footer class="max-w-3xl mx-auto px-4 pb-24 pt-3 text-center text-[11px] text-stone-500">Creato da Milena Bressan</footer>
 
     <!-- ========================================================= -->
     <!-- BARRA DI NAVIGAZIONE FISSA IN BASSO (5 SCHEDE GRANDI)     -->
@@ -6909,6 +6913,7 @@ const USDA_SURVEY_DB = [
                     colazione: [],
                     pranzo: [],
                     spuntino: [],
+                    spuntino2: [],
                     cena: []
                 },
                 treats: [],
@@ -6978,12 +6983,13 @@ const USDA_SURVEY_DB = [
                     appState.profile = appState.profile || {};
                     appState.profile.goalType = appState.profile.goalType || ((Number(appState.profile.currentWeight)||0) <= (Number(appState.profile.goalWeight)||0) ? 'maintain' : 'lose');
                     const currentDay = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+                    appState.today = appState.today || {}; appState.today.meals = Object.assign({colazione:[],pranzo:[],spuntino:[],spuntino2:[],cena:[]}, appState.today.meals||{});
                     const currentKey = localDateKey();
                     if (appState.today.dateStr !== currentDay) {
                         const previous = appState.today || {};
                         previous.dateKey = previous.dateKey || dateKeyFromItalianLabel(previous.dateStr);
                         if (previous.dateKey && (Object.values(previous.meals||{}).some(a=>a&&a.length) || (previous.treats||[]).length)) saveDaySnapshot(previous);
-                        appState.today = { dateStr: currentDay, dateKey: currentKey, meals: { colazione: [], pranzo: [], spuntino: [], cena: [] }, treats: [], freeMealSlot: '', waterGlasses: 0, movements: [], hunger: 5, sweetCraving: false, tiredness: false, notes: '' };
+                        appState.today = { dateStr: currentDay, dateKey: currentKey, meals: { colazione: [], pranzo: [], spuntino: [], spuntino2: [], cena: [] }, treats: [], freeMealSlot: '', waterGlasses: 0, movements: [], hunger: 5, sweetCraving: false, tiredness: false, notes: '' };
                     } else { appState.today.dateKey = appState.today.dateKey || currentKey; }
                     saveAppState();
                 } catch (e) {
@@ -6993,6 +6999,7 @@ const USDA_SURVEY_DB = [
         }
 
         function saveAppState() {
+            if (appState.setupCompleted && appState.today?.dateKey && appState.today?.meals) saveDaySnapshot(appState.today);
             SafeStorage.setItem('diario_benessere_v3', JSON.stringify(appState));
         }
 
@@ -7201,7 +7208,7 @@ const USDA_SURVEY_DB = [
         // ---------------------------------------------------------
         function switchTab(tabName) {
             if (tabName !== 'cibi') pendingMealKey = null;
-            const tabs = ['oggi', 'cibi', 'menu', 'bilancia', 'ia', 'faq', 'ai-help'];
+            const tabs = ['oggi', 'cibi', 'menu', 'bilancia', 'ia', 'faq', 'ai-help', 'guida'];
             tabs.forEach(t => {
                 const section = document.getElementById('tab-' + t);
                 const navBtn = document.getElementById('nav-' + t);
@@ -7419,7 +7426,8 @@ const USDA_SURVEY_DB = [
             const mealDefs = [
                 { key: 'colazione', label: '🌅 Colazione' },
                 { key: 'pranzo', label: '☀️ Pranzo' },
-                { key: 'spuntino', label: '🍏 Spuntino' },
+                { key: 'spuntino', label: '🍏 Primo spuntino' },
+                { key: 'spuntino2', label: '🍐 Secondo spuntino' },
                 { key: 'cena', label: '🌙 Cena' }
             ];
             const mealsContainer = document.getElementById('meals-container');
@@ -7537,7 +7545,7 @@ const USDA_SURVEY_DB = [
             if(!qty){showToast('Inserisci una quantità maggiore di zero.','⚠️');return;}
             const v=snackPortion(item,qty); const unit=item.unit==='pz'?(qty===1?'pezzo':'pezzi'):'g';
             const name=item.name+' ('+qty+' '+unit+(item.unit==='pz'?', circa '+v.grams.toFixed(1)+' g':'')+')';
-            appState.today.meals.spuntino.push({id:'sn_'+Date.now(),name:name,kcal:v.kcal,p:v.p,c:v.c,f:v.f,snackMeta:{snackId:item.id,amount:qty,unit:item.unit,per100:{kcal:item.kcal,p:item.p,c:item.c,f:item.f},unitGrams:item.unitGrams||1}});
+            (appState.today.meals[document.getElementById('snack-meal-target')?.value==='spuntino2'?'spuntino2':'spuntino']||(appState.today.meals.spuntino=[])).push({id:'sn_'+Date.now(),name:name,kcal:v.kcal,p:v.p,c:v.c,f:v.f,snackMeta:{snackId:item.id,amount:qty,unit:item.unit,per100:{kcal:item.kcal,p:item.p,c:item.c,f:item.f},unitGrams:item.unitGrams||1}});
             saveAppState();renderTodayTab();showToast(item.name+' aggiunto agli spuntini','✅');
         }
         function editMealItem(mealKey,index){
@@ -7553,13 +7561,17 @@ const USDA_SURVEY_DB = [
             if(!dateEl.value)dateEl.value=localDateKey();const key=dateEl.value;
             const day=key===localDateKey()?(appState.today.dateKey=appState.today.dateKey||key,appState.today):(appState.historyDays||[]).find(d=>d.dateKey===key);
             if(!day){box.innerHTML='<p class="rounded-xl bg-stone-50 p-3 text-xs text-stone-600">Nessuna registrazione archiviata per questa data. Lo storico conserva le giornate da quando questa versione viene utilizzata.</p>';return;}
-            const defs=[['colazione','Colazione'],['pranzo','Pranzo'],['spuntino','Spuntini'],['cena','Cena']];let kcal=0,p=0,c=0,f=0;
-            const sections=defs.map(([k,label])=>{const items=day.meals?.[k]||[];const sum=items.reduce((a,x)=>a+(Number(x.kcal)||0),0);kcal+=sum;items.forEach(x=>{p+=Number(x.p)||0;c+=Number(x.c)||0;f+=Number(x.f)||0});return '<div class="rounded-xl border border-stone-200 bg-white p-3"><div class="flex justify-between gap-2 text-xs font-bold"><span>'+label+'</span><span>'+Math.round(sum)+' kcal</span></div>'+(items.length?'<ul class="mt-2 space-y-1">'+items.map(x=>'<li class="text-[11px] text-stone-700">'+escapeHistoryText(x.name)+' · '+Math.round(Number(x.kcal)||0)+' kcal <span class="text-stone-500">(P '+(Number(x.p)||0)+' g · C '+(Number(x.c)||0)+' g · G '+(Number(x.f)||0)+' g)</span></li>').join('')+'</ul>':'<p class="mt-1 text-[11px] text-stone-400">Nessuna voce</p>')+'</div>';}).join('');
+            const defs=[['colazione','Colazione'],['pranzo','Pranzo'],['spuntino','Primo spuntino'],['spuntino2','Secondo spuntino'],['cena','Cena']];let kcal=0,p=0,c=0,f=0;
+            const sections=defs.map(([k,label])=>{const items=day.meals?.[k]||[];const sum=items.reduce((a,x)=>a+(Number(x.kcal)||0),0);kcal+=sum;items.forEach(x=>{p+=Number(x.p)||0;c+=Number(x.c)||0;f+=Number(x.f)||0});return '<div class="rounded-xl border border-stone-200 bg-white p-3"><div class="flex justify-between gap-2 text-xs font-bold"><span>'+label+'</span><span>'+Math.round(sum)+' kcal</span></div>'+(items.length?'<ul class="mt-2 space-y-2">'+items.map((x,idx)=>'<li class="rounded-lg bg-stone-50 p-2 text-[11px] text-stone-700"><div>'+escapeHistoryText(x.name)+' · '+Math.round(Number(x.kcal)||0)+' kcal <span class="text-stone-500">(P '+(Number(x.p)||0)+' g · C '+(Number(x.c)||0)+' g · G '+(Number(x.f)||0)+' g)</span></div><div class="mt-1 flex gap-3"><button type="button" onclick="editHistoricalMealItem(\''+key+'\',\''+k+'\','+idx+')" class="font-bold text-sage-700 underline">Modifica</button><button type="button" onclick="deleteHistoricalMealItem(\''+key+'\',\''+k+'\','+idx+')" class="font-bold text-rose-700 underline">Elimina</button></div></li>').join('')+'</ul>':'<p class="mt-1 text-[11px] text-stone-400">Nessuna voce</p>')+'</div>';}).join('');
             const treats=day.treats||[]; treats.forEach(x=>kcal+=Number(x.kcal)||0);
             box.innerHTML='<div class="space-y-2">'+sections+(treats.length?'<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px]"><strong>Voci ristorante/extra</strong>'+treats.map(x=>'<div>'+escapeHistoryText(x.name)+' · '+(Number(x.kcal)||0)+' kcal</div>').join('')+'</div>':'')+'<div class="rounded-xl bg-sage-50 border border-sage-200 p-3 text-xs font-bold">Totale giornata: '+Math.round(kcal)+' kcal<br>Proteine '+p.toFixed(1)+' g · Carboidrati '+c.toFixed(1)+' g · Grassi '+f.toFixed(1)+' g</div></div>';
         }
 
-function previewMealFood(mealKey) {
+function getDiaryDayByKey(key){return key===appState.today?.dateKey?appState.today:(appState.historyDays||[]).find(d=>d.dateKey===key);}
+        function editHistoricalMealItem(dateKey,mealKey,index){const day=getDiaryDayByKey(dateKey),item=day?.meals?.[mealKey]?.[index];if(!item)return;const name=prompt('Nome alimento / voce',item.name||'');if(name===null)return;const kcal=prompt('Calorie registrate',String(item.kcal??0));if(kcal===null)return;const p=prompt('Proteine (g)',String(item.p??0));if(p===null)return;const c=prompt('Carboidrati (g)',String(item.c??0));if(c===null)return;const f=prompt('Grassi (g)',String(item.f??0));if(f===null)return;const vals=[kcal,p,c,f].map(Number);if(vals.some(v=>!Number.isFinite(v)||v<0)){showToast('Inserisci valori numerici validi.','⚠️');return;}item.name=name.trim()||item.name;[item.kcal,item.p,item.c,item.f]=vals;saveDaySnapshot(day);saveAppState();renderDiaryHistory();showToast('Voce dello storico aggiornata','✅');}
+        function deleteHistoricalMealItem(dateKey,mealKey,index){const day=getDiaryDayByKey(dateKey),items=day?.meals?.[mealKey];if(!items?.[index]||!confirm('Eliminare solo questa voce da questo giorno?'))return;items.splice(index,1);saveDaySnapshot(day);saveAppState();renderDiaryHistory();showToast('Voce eliminata dallo storico','🗑️');}
+
+        function previewMealFood(mealKey) {
             const typed = (document.getElementById(`meal-food-${mealKey}`)?.value || '').trim().toLocaleLowerCase('it');
             const food = getAllFoods().find(f => f.name.toLocaleLowerCase('it') === typed);
             const grams = Math.max(0, parseFloat(document.getElementById(`meal-grams-${mealKey}`)?.value) || 0);
@@ -7633,7 +7645,7 @@ function previewMealFood(mealKey) {
         }
 
         function resetTodayMeals() {
-            appState.today.meals = { colazione: [], pranzo: [], spuntino: [], cena: [] };
+            appState.today.meals = { colazione: [], pranzo: [], spuntino: [], spuntino2: [], cena: [] };
             saveAppState();
             renderTodayTab();
             showToast('Pasti di oggi svuotati', '🗑️');
@@ -8379,7 +8391,7 @@ Analizza la mia giornata, fammi il riepilogo calorico, dimmi se sono in linea co
 
         function collectLocalDiarySettings(){const out={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('diario-')&&k!=='diario_benessere_v3')out[k]=localStorage.getItem(k);}}catch(e){}return out;}
         function exportCompleteBackup(){const payload={appId:'diario-alimentare-benessere',schemaVersion:1,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(appState)),localSettings:collectLocalDiarySettings()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='diario-alimentare-backup-'+localDateKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast('Backup completo scaricato','💾');}
-        async function importCompleteBackup(event){const file=event.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.appId!=='diario-alimentare-benessere'||payload.schemaVersion!==1||!payload.data||typeof payload.data!=='object')throw new Error('Formato o versione non riconosciuti.');const incoming=payload.data;if(!incoming.profile||!incoming.today||!Array.isArray(incoming.weightHistory)||!Array.isArray(incoming.measurementsHistory)||!Array.isArray(incoming.customFoods))throw new Error('Il backup non contiene tutte le sezioni richieste.');if(!confirm('Importare questo backup completo? I dati attualmente presenti in questo browser verranno sostituiti dai dati del file. Esporta prima un backup corrente se vuoi conservarli.'))return;appState=Object.assign({},appState,incoming);appState.historyDays=Array.isArray(appState.historyDays)?appState.historyDays:[];appState.customShekoRecipes=Array.isArray(appState.customShekoRecipes)?appState.customShekoRecipes:[];appState.today.meals=Object.assign({colazione:[],pranzo:[],spuntino:[],cena:[]},appState.today.meals||{});saveAppState();Object.entries(payload.localSettings||{}).forEach(([k,v])=>{if(k.startsWith('diario-')&&k!=='diario_benessere_v3')localStorage.setItem(k,String(v));});refreshAllUI();showToast('Backup importato correttamente','✅');}catch(err){showToast('Backup non importato: '+(err.message||'file non valido'),'⚠️');}finally{event.target.value='';}}
+        async function importCompleteBackup(event){const file=event.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.appId!=='diario-alimentare-benessere'||payload.schemaVersion!==1||!payload.data||typeof payload.data!=='object')throw new Error('Formato o versione non riconosciuti.');const incoming=payload.data;if(!incoming.profile||!incoming.today||!Array.isArray(incoming.weightHistory)||!Array.isArray(incoming.measurementsHistory)||!Array.isArray(incoming.customFoods))throw new Error('Il backup non contiene tutte le sezioni richieste.');if(!confirm('Importare questo backup completo? I dati attualmente presenti in questo browser verranno sostituiti dai dati del file. Esporta prima un backup corrente se vuoi conservarli.'))return;appState=Object.assign({},appState,incoming);appState.historyDays=Array.isArray(appState.historyDays)?appState.historyDays:[];appState.customShekoRecipes=Array.isArray(appState.customShekoRecipes)?appState.customShekoRecipes:[];appState.today.meals=Object.assign({colazione:[],pranzo:[],spuntino:[],spuntino2:[],cena:[]},appState.today.meals||{});saveAppState();Object.entries(payload.localSettings||{}).forEach(([k,v])=>{if(k.startsWith('diario-')&&k!=='diario_benessere_v3')localStorage.setItem(k,String(v));});refreshAllUI();showToast('Backup importato correttamente','✅');}catch(err){showToast('Backup non importato: '+(err.message||'file non valido'),'⚠️');}finally{event.target.value='';}}
 
         function copyBackupData() {
             const backup = `BACKUP DIARIO ALIMENTARE & BENESSERE (${new Date().toLocaleDateString('it-IT')})
@@ -8398,7 +8410,7 @@ Storico Centimetri: ${appState.measurementsHistory.map(m => `${m.date} ${Object.
  const recipes=Array.isArray(appState.customShekoRecipes)?appState.customShekoRecipes:[];
  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  if(!recipes.length){box.innerHTML='<p class="rounded-xl bg-white p-3 text-xs text-stone-500">Nessuna ricetta personalizzata salvata.</p>';return;}
- box.innerHTML=recipes.map(recipe=>{const id=String(recipe.id||'').replace(/[^a-zA-Z0-9_-]/g,'');const mealId='custom-sheko-meal-'+id;return '<article class="rounded-xl border border-sage-200 bg-white p-3 text-xs space-y-2"><div><strong>'+esc(recipe.name||'Frullato personalizzato')+'</strong><div class="mt-1 text-stone-600">'+esc(recipe.drinkQty+' '+(recipe.drinkUnit||'ml')+' '+(recipe.drinkName||'bevanda')+' + '+recipe.powderQty+' g '+(recipe.powderName||'polvere')+(recipe.extraName?' + '+recipe.extraQty+' '+recipe.extraName:''))+'</div><div class="mt-1 font-bold text-sage-800">'+Math.round(Number(recipe.kcal)||0)+' kcal · P '+(Number(recipe.p)||0)+' g · C '+(Number(recipe.c)||0)+' g · G '+(Number(recipe.f)||0)+' g</div></div><div class="grid grid-cols-2 gap-2"><select id="'+mealId+'" class="rounded-lg border border-stone-200 p-2"><option value="colazione">Colazione</option><option value="pranzo">Pranzo</option><option value="spuntino">Spuntino</option><option value="cena">Cena</option></select><button type="button" class="rounded-lg bg-sage-700 p-2 font-bold text-white" onclick="addCustomShekoToMeal(&quot;'+id+'&quot;,document.getElementById(&quot;'+mealId+'&quot;).value)">Aggiungi oggi</button></div><div class="flex gap-2"><button type="button" class="rounded-lg border p-2" onclick="editCustomShekoRecipe(&quot;'+id+'&quot;)">Modifica</button><button type="button" class="rounded-lg border p-2" onclick="duplicateCustomShekoRecipe(&quot;'+id+'&quot;)">Duplica</button><button type="button" class="rounded-lg border p-2 text-red-700" onclick="deleteCustomShekoRecipe(&quot;'+id+'&quot;)">Elimina</button></div></article>';}).join('');
+ box.innerHTML=recipes.map(recipe=>{const id=String(recipe.id||'').replace(/[^a-zA-Z0-9_-]/g,'');const mealId='custom-sheko-meal-'+id;return '<article class="rounded-xl border border-sage-200 bg-white p-3 text-xs space-y-2"><div><strong>'+esc(recipe.name||'Frullato personalizzato')+'</strong><div class="mt-1 text-stone-600">'+esc(recipe.drinkQty+' '+(recipe.drinkUnit||'ml')+' '+(recipe.drinkName||'bevanda')+' + '+recipe.powderQty+' g '+(recipe.powderName||'polvere')+(recipe.extraName?' + '+recipe.extraQty+' '+recipe.extraName:''))+'</div><div class="mt-1 font-bold text-sage-800">'+Math.round(Number(recipe.kcal)||0)+' kcal · P '+(Number(recipe.p)||0)+' g · C '+(Number(recipe.c)||0)+' g · G '+(Number(recipe.f)||0)+' g</div></div><div class="grid grid-cols-2 gap-2"><select id="'+mealId+'" class="rounded-lg border border-stone-200 p-2"><option value="colazione">Colazione</option><option value="pranzo">Pranzo</option><option value="spuntino">Primo spuntino</option><option value="spuntino2">Secondo spuntino</option><option value="cena">Cena</option></select><button type="button" class="rounded-lg bg-sage-700 p-2 font-bold text-white" onclick="addCustomShekoToMeal(&quot;'+id+'&quot;,document.getElementById(&quot;'+mealId+'&quot;).value)">Aggiungi oggi</button></div><div class="flex gap-2"><button type="button" class="rounded-lg border p-2" onclick="editCustomShekoRecipe(&quot;'+id+'&quot;)">Modifica</button><button type="button" class="rounded-lg border p-2" onclick="duplicateCustomShekoRecipe(&quot;'+id+'&quot;)">Duplica</button><button type="button" class="rounded-lg border p-2 text-red-700" onclick="deleteCustomShekoRecipe(&quot;'+id+'&quot;)">Elimina</button></div></article>';}).join('');
 }
         window.renderCustomShekoRecipes = renderCustomShekoRecipes;
 
